@@ -76,6 +76,7 @@ export function CadHud({
   onToggleCallouts,
 }: CadHudProps) {
   const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [mobileMetricsOpen, setMobileMetricsOpen] = useState(false);
 
   const t = TRANSLATIONS[language];
   const isRtl = t.dir === 'rtl';
@@ -116,7 +117,7 @@ export function CadHud({
               onClick={() => onSelectPart(spec.id)}
               onMouseEnter={() => onHoverPart(spec.id)}
               onMouseLeave={() => onHoverPart(null)}
-              className={`group absolute top-0 left-0 flex items-center gap-1.5 px-1.5 py-0.5 border font-mono-tech text-[10px] tracking-wider transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+              className={`group absolute top-0 left-0 flex items-center gap-1 sm:gap-1.5 px-1 sm:px-1.5 py-0.5 border font-mono-tech text-[9px] sm:text-[10px] tracking-wider transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                 isSelected
                   ? 'bg-[#0ea5e9] text-[#05080c] border-[#bae6fd] shadow-[0_0_12px_rgba(56,189,248,0.65)]'
                   : isHovered
@@ -127,7 +128,7 @@ export function CadHud({
             >
               <span className="font-bold">{spec.calloutNumber}</span>
               <span
-                className={`hidden sm:inline text-[9px] uppercase ${
+                className={`hidden md:inline text-[9px] uppercase ${
                   isSelected
                     ? 'text-[#05080c] font-semibold'
                     : 'text-slate-400 group-hover:text-[#7dd3fc]'
@@ -142,34 +143,57 @@ export function CadHud({
 
       <div
         dir={t.dir}
-        className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between p-3 sm:p-5"
+        className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between gap-2 hud-safe-pad"
       >
         {/* =================================================================
             TOP BAR: SYSTEM HEADER + VIEW, LANGUAGE & RENDER CONTROLS
            ================================================================= */}
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-2 sm:gap-3 min-w-0">
           {/* System Header */}
-          <header className="pointer-events-auto bg-[#0a0e14]/90 border border-white/12 px-4 py-3 max-w-xl">
-            <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-2 mb-2">
-              <span className="font-mono-tech text-[11px] font-semibold tracking-[0.14em] text-[#38bdf8]">
+          <header className="pointer-events-auto bg-[#0a0e14]/90 border border-white/12 px-3 py-2 sm:px-4 sm:py-3 w-full lg:max-w-xl">
+            <div className="flex items-center justify-between gap-2 sm:gap-4 border-b border-white/10 pb-1.5 sm:pb-2 mb-1.5 sm:mb-2">
+              <span className="font-mono-tech text-[9.5px] sm:text-[11px] font-semibold tracking-[0.12em] sm:tracking-[0.14em] text-[#38bdf8] truncate">
                 {t.header.sysTag}
               </span>
-              <span className="font-mono-tech text-[10px] tracking-wider text-slate-400">
-                {t.header.revTag}
-              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="font-mono-tech text-[9px] sm:text-[10px] tracking-wider text-slate-400 hidden sm:inline">
+                  {t.header.revTag}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileMetricsOpen((v) => !v)}
+                  className="sm:hidden flex items-center gap-1 px-1.5 py-0.5 border border-white/15 bg-white/5 font-mono-tech text-[9px] text-slate-300 cursor-pointer"
+                >
+                  {mobileMetricsOpen ? t.header.hideTelemetry : t.header.showTelemetry}
+                  {mobileMetricsOpen ? (
+                    <ChevronUp className="w-2.5 h-2.5" />
+                  ) : (
+                    <ChevronDown className="w-2.5 h-2.5" />
+                  )}
+                </button>
+              </div>
             </div>
 
-            <h1 className="text-sm sm:text-base font-bold tracking-wide text-slate-100 leading-tight">
-              {t.header.title}
-            </h1>
-            <p className="font-mono-tech text-[10px] sm:text-[11px] tracking-wider text-slate-400 mt-0.5">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <h1 className="text-xs sm:text-base font-bold tracking-wide text-slate-100 leading-tight">
+                {t.header.title}
+              </h1>
+              <span className="inline-flex items-center px-2 py-0.5 border border-[#38bdf8]/50 bg-[#0ea5e9]/15 font-mono-tech text-[10px] sm:text-[11px] font-semibold tracking-wider text-[#7dd3fc] whitespace-nowrap">
+                {t.header.credit}
+              </span>
+            </div>
+            <p className="font-mono-tech text-[9.5px] sm:text-[11px] tracking-wider text-slate-400 mt-0.5 truncate">
               {t.header.subtitle}
             </p>
 
-            {/* Live Telemetry Bar */}
-            <div className="mt-2.5 pt-2 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1.5 font-mono-tech text-[11px]">
+            {/* Live Telemetry Bar (always visible on sm+, toggleable on mobile phones) */}
+            <div
+              className={`${
+                mobileMetricsOpen ? 'grid' : 'hidden sm:grid'
+              } mt-2 sm:mt-2.5 pt-2 border-t border-white/10 grid-cols-2 sm:grid-cols-4 gap-x-3 sm:gap-x-4 gap-y-1.5 font-mono-tech text-[10px] sm:text-[11px]`}
+            >
               <div>
-                <span className="text-slate-500 block text-[9px] tracking-wider">
+                <span className="text-slate-500 block text-[8.5px] sm:text-[9px] tracking-wider">
                   {t.header.flowRate}
                 </span>
                 <span
@@ -179,7 +203,7 @@ export function CadHud({
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[9px] tracking-wider">
+                <span className="text-slate-500 block text-[8.5px] sm:text-[9px] tracking-wider">
                   {t.header.chamber}
                 </span>
                 <span className="text-slate-200">
@@ -187,7 +211,7 @@ export function CadHud({
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[9px] tracking-wider">
+                <span className="text-slate-500 block text-[8.5px] sm:text-[9px] tracking-wider">
                   {t.header.springLoad}
                 </span>
                 <span
@@ -197,29 +221,31 @@ export function CadHud({
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[9px] tracking-wider">
+                <span className="text-slate-500 block text-[8.5px] sm:text-[9px] tracking-wider">
                   {t.header.teardown}
                 </span>
                 <span className="text-slate-200">
                   {teardownPct}%{' '}
-                  <span className="text-[#38bdf8] text-[10px]">{t.header.savedBadge}</span>
+                  <span className="text-[#38bdf8] text-[9px] sm:text-[10px]">
+                    {t.header.savedBadge}
+                  </span>
                 </span>
               </div>
             </div>
           </header>
 
           {/* View, Language & Render Controls */}
-          <div className="pointer-events-auto flex flex-col items-start lg:items-end gap-2">
-            {/* Language Switcher + Render Modes */}
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="pointer-events-auto flex flex-col items-start lg:items-end gap-1.5 sm:gap-2 max-w-full min-w-0">
+            {/* Row 1: Language Switcher + Render Modes (horizontally scrollable on narrow mobile) */}
+            <div className="flex items-center gap-1.5 sm:gap-2 max-w-full overflow-x-auto no-scrollbar pb-0.5">
               <div
-                className="flex items-center bg-[#0a0e14]/90 border border-white/12 p-1 gap-1"
+                className="flex items-center bg-[#0a0e14]/90 border border-white/12 p-0.5 sm:p-1 gap-0.5 sm:gap-1 shrink-0"
                 role="group"
                 aria-label={t.controls.languageLabel}
                 title={t.controls.languageLabel}
               >
-                <span className="px-1.5 text-slate-500 flex items-center">
-                  <Globe className="w-3.5 h-3.5" />
+                <span className="px-1 sm:px-1.5 text-slate-500 flex items-center">
+                  <Globe className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 </span>
                 {LANGUAGE_OPTIONS.map((opt) => {
                   const active = language === opt.code;
@@ -228,7 +254,7 @@ export function CadHud({
                       key={opt.code}
                       type="button"
                       onClick={() => onLanguageChange(opt.code)}
-                      className={`px-2 py-1 font-mono-tech text-[10px] sm:text-[11px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`px-1.5 sm:px-2 py-1 font-mono-tech text-[9.5px] sm:text-[11px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-[#38bdf8] text-[#05080c] font-semibold'
                           : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -241,7 +267,7 @@ export function CadHud({
                 })}
               </div>
 
-              <div className="flex flex-wrap items-center bg-[#0a0e14]/90 border border-white/12 p-1 gap-1">
+              <div className="flex items-center bg-[#0a0e14]/90 border border-white/12 p-0.5 sm:p-1 gap-0.5 sm:gap-1 shrink-0">
                 {(
                   [
                     { id: 'solid', label: t.controls.renderModes.solid },
@@ -255,7 +281,7 @@ export function CadHud({
                       key={mode.id}
                       type="button"
                       onClick={() => onRenderModeChange(mode.id)}
-                      className={`px-2.5 py-1.5 font-mono-tech text-[10px] sm:text-[11px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`px-2 sm:px-2.5 py-1 sm:py-1.5 font-mono-tech text-[9.5px] sm:text-[11px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-[#38bdf8] text-[#05080c] font-semibold'
                           : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -268,14 +294,14 @@ export function CadHud({
               </div>
             </div>
 
-            {/* Camera Presets + Callouts + Auto-Tour */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center bg-[#0a0e14]/90 border border-white/12 p-1 gap-1">
+            {/* Row 2: Camera Presets + Callouts + Auto-Tour (horizontally scrollable on narrow mobile) */}
+            <div className="flex items-center gap-1.5 sm:gap-2 max-w-full overflow-x-auto no-scrollbar">
+              <div className="flex items-center bg-[#0a0e14]/90 border border-white/12 p-0.5 sm:p-1 gap-0.5 sm:gap-1 shrink-0">
                 <span
-                  className="px-1.5 text-slate-500 flex items-center"
+                  className="px-1 sm:px-1.5 text-slate-500 flex items-center"
                   title={t.controls.cameraTooltip}
                 >
-                  <Camera className="w-3.5 h-3.5" />
+                  <Camera className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 </span>
                 {(Object.keys(CAMERA_PRESETS) as CameraPresetKey[]).map((key) => {
                   const active = activePreset === key && !autoTour;
@@ -284,7 +310,7 @@ export function CadHud({
                       key={key}
                       type="button"
                       onClick={() => onSelectPreset(key)}
-                      className={`px-2 py-1 font-mono-tech text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`px-1.5 sm:px-2 py-1 font-mono-tech text-[9.5px] sm:text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-white/15 text-[#38bdf8] border border-[#38bdf8]/50'
                           : 'text-slate-300 hover:text-white hover:bg-white/5 border border-transparent'
@@ -299,21 +325,21 @@ export function CadHud({
               <button
                 type="button"
                 onClick={onToggleCallouts}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 border font-mono-tech text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 border font-mono-tech text-[9.5px] sm:text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   showCallouts
                     ? 'bg-[#0a0e14]/90 border-[#38bdf8]/60 text-[#38bdf8]'
                     : 'bg-[#0a0e14]/90 border-white/12 text-slate-400 hover:text-slate-200'
                 }`}
                 title={t.controls.pinsTooltip}
               >
-                <Eye className="w-3.5 h-3.5" />
+                <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 {t.controls.pins}
               </button>
 
               <button
                 type="button"
                 onClick={onToggleAutoTour}
-                className={`flex items-center gap-1.5 px-3 py-1.5 border font-mono-tech text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 border font-mono-tech text-[9.5px] sm:text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   autoTour
                     ? 'bg-[#f59e0b]/20 border-[#f59e0b] text-[#fbbf24] font-semibold'
                     : 'bg-[#0a0e14]/90 border-white/12 text-slate-300 hover:text-white hover:border-white/30'
@@ -330,8 +356,8 @@ export function CadHud({
             MIDDLE: PART SPECIFICATION INSPECTOR (WHEN SELECTED)
            ================================================================= */}
         {selectedSpec && selectedPartText && (
-          <aside className="pointer-events-auto self-end my-auto w-full max-w-[345px] bg-[#0a0e14]/92 border border-white/15 p-4 max-h-[54vh] overflow-y-auto">
-            <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-2.5">
+          <aside className="pointer-events-auto self-center sm:self-end my-auto w-full sm:max-w-[345px] bg-[#0a0e14]/94 border border-white/15 p-3 sm:p-4 max-h-[30vh] sm:max-h-[54vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-2">
               <div>
                 <div className="flex items-center gap-2 font-mono-tech text-[10px] tracking-wider text-[#38bdf8]">
                   <span>
@@ -342,7 +368,7 @@ export function CadHud({
                     {selectedSpec.partId}
                   </span>
                 </div>
-                <h2 className="text-sm font-semibold text-white mt-1 leading-snug">
+                <h2 className="text-xs sm:text-sm font-semibold text-white mt-0.5 sm:mt-1 leading-snug">
                   {selectedPartText.name}
                 </h2>
               </div>
@@ -357,7 +383,7 @@ export function CadHud({
             </div>
 
             {/* Quick Sub-Assembly Index Strip */}
-            <div className="flex items-center gap-1 py-2 border-b border-white/10">
+            <div className="flex items-center gap-1 py-1.5 sm:py-2 border-b border-white/10">
               {SUB_ASSEMBLIES.map((part) => (
                 <button
                   key={part.id}
@@ -375,45 +401,49 @@ export function CadHud({
               ))}
             </div>
 
-            <dl className="mt-3 space-y-2 text-xs">
+            <dl className="mt-2.5 sm:mt-3 space-y-2 text-xs">
               <div>
                 <dt className="font-mono-tech text-[9px] tracking-wider text-slate-500">
                   {t.inspector.materialGrade}
                 </dt>
-                <dd className="text-slate-200 font-medium">{selectedPartText.materialGrade}</dd>
+                <dd className="text-slate-200 font-medium text-[11px] sm:text-xs">
+                  {selectedPartText.materialGrade}
+                </dd>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <dt className="font-mono-tech text-[9px] tracking-wider text-slate-500">
                     {t.inspector.surfaceFinish}
                   </dt>
-                  <dd className="text-slate-300 text-[11px]">{selectedPartText.finish}</dd>
+                  <dd className="text-slate-300 text-[10.5px] sm:text-[11px]">
+                    {selectedPartText.finish}
+                  </dd>
                 </div>
                 <div>
                   <dt className="font-mono-tech text-[9px] tracking-wider text-slate-500">
                     {t.inspector.dimensions}
                   </dt>
-                  <dd className="font-mono-tech text-slate-300 text-[11px]">
+                  <dd className="font-mono-tech text-slate-300 text-[10.5px] sm:text-[11px]">
                     {selectedPartText.dimensions}
                   </dd>
                 </div>
               </div>
             </dl>
 
-            <div className="mt-3 pt-2.5 border-t border-white/10">
+            <div className="mt-2.5 sm:mt-3 pt-2 border-t border-white/10">
               <div className="font-mono-tech text-[9px] tracking-wider text-slate-500 mb-1">
                 {t.inspector.engineeringFunction}
               </div>
-              <p className="text-[12px] leading-relaxed text-slate-300">
+              <p className="text-[11px] sm:text-[12px] leading-relaxed text-slate-300">
                 {selectedPartText.engineeringFunction}
               </p>
             </div>
 
-            <div className="mt-3 pt-2.5 border-t border-white/10">
+            <div className="mt-2.5 sm:mt-3 pt-2 border-t border-white/10">
               <div className="font-mono-tech text-[9px] tracking-wider text-slate-500 mb-1.5">
                 {t.inspector.subComponentsTitle} ({selectedSpec.componentCount})
               </div>
-              <ul className="space-y-1 text-[11px] text-slate-300">
+              <ul className="space-y-1 text-[10.5px] sm:text-[11px] text-slate-300">
                 {selectedPartText.subComponents.map((sub) => (
                   <li key={sub} className="flex items-start gap-2">
                     <span className="font-mono-tech text-[#38bdf8] text-[10px] mt-0.5">
@@ -434,7 +464,7 @@ export function CadHud({
           <button
             type="button"
             onClick={() => setDockCollapsed((v) => !v)}
-            className="flex items-center gap-1.5 px-3 py-1 bg-[#0a0e14]/90 border border-b-0 border-white/12 font-mono-tech text-[10px] tracking-wider text-slate-400 hover:text-white transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1 bg-[#0a0e14]/90 border border-b-0 border-white/12 font-mono-tech text-[9.5px] sm:text-[10px] tracking-wider text-slate-400 hover:text-white transition-colors cursor-pointer"
           >
             {dockCollapsed ? (
               <>
@@ -448,22 +478,22 @@ export function CadHud({
           </button>
 
           {!dockCollapsed && (
-            <div className="w-full bg-[#0a0e14]/92 border border-white/12 p-3 sm:p-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3 sm:gap-4">
+            <div className="w-full bg-[#0a0e14]/92 border border-white/12 p-2.5 sm:p-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 sm:gap-4">
               {/* 3-Button Mode & 3D Hand Guide Control Group */}
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() =>
                     onSelectOperatingMode(operatingMode === 'mode1' ? 'idle' : 'mode1')
                   }
-                  className={`flex items-center justify-center gap-1.5 px-3 py-2 border font-mono-tech text-[10px] sm:text-[11px] font-semibold tracking-wider transition-all cursor-pointer whitespace-nowrap ${
+                  className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 border font-mono-tech text-[9.5px] sm:text-[11px] font-semibold tracking-wider transition-all cursor-pointer truncate ${
                     operatingMode === 'mode1'
                       ? 'bg-[#38bdf8] text-[#05080c] border-[#bae6fd] shadow-[0_0_14px_rgba(56,189,248,0.4)]'
                       : 'bg-[#111722] text-slate-200 border-[#38bdf8]/40 hover:border-[#38bdf8] hover:bg-[#162030]'
                   }`}
                 >
-                  <Droplets className="w-3.5 h-3.5" />
-                  <span>{t.dock.mode1}</span>
+                  <Droplets className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                  <span className="truncate">{t.dock.mode1}</span>
                 </button>
 
                 <button
@@ -471,14 +501,14 @@ export function CadHud({
                   onClick={() =>
                     onSelectOperatingMode(operatingMode === 'mode2' ? 'idle' : 'mode2')
                   }
-                  className={`flex items-center justify-center gap-1.5 px-3 py-2 border font-mono-tech text-[10px] sm:text-[11px] font-semibold tracking-wider transition-all cursor-pointer whitespace-nowrap ${
+                  className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 border font-mono-tech text-[9.5px] sm:text-[11px] font-semibold tracking-wider transition-all cursor-pointer truncate ${
                     operatingMode === 'mode2'
                       ? 'bg-[#f59e0b] text-[#05080c] border-[#fde68a] shadow-[0_0_14px_rgba(245,158,11,0.4)]'
                       : 'bg-[#111722] text-slate-200 border-white/20 hover:border-[#f59e0b]/70 hover:text-white'
                   }`}
                 >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>{t.dock.mode2}</span>
+                  <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                  <span className="truncate">{t.dock.mode2}</span>
                 </button>
 
                 <button
@@ -487,7 +517,7 @@ export function CadHud({
                   title={
                     explodeTarget > 0.005 ? t.dock.handAutoOffTooltip : t.dock.handToggleTooltip
                   }
-                  className={`flex items-center justify-center gap-1.5 px-2.5 py-2 border font-mono-tech text-[10px] sm:text-[11px] tracking-wider transition-all cursor-pointer whitespace-nowrap ${
+                  className={`col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 sm:py-2 border font-mono-tech text-[9.5px] sm:text-[11px] tracking-wider transition-all cursor-pointer whitespace-nowrap ${
                     showHandGuide
                       ? explodeTarget > 0.005
                         ? 'bg-[#0f1722] text-slate-400 border-white/20'
@@ -495,7 +525,7 @@ export function CadHud({
                       : 'bg-[#0a0e14] text-slate-400 border-white/15 hover:text-slate-200 hover:border-white/30'
                   }`}
                 >
-                  <Hand className="w-3.5 h-3.5" />
+                  <Hand className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                   <span>
                     {showHandGuide
                       ? explodeTarget > 0.005
@@ -510,25 +540,25 @@ export function CadHud({
               <div className="hidden lg:block w-px h-9 bg-white/10 shrink-0" />
 
               {/* Full-Width Exploded Teardown Scrubber */}
-              <div className="flex-1 flex flex-col gap-1.5">
-                <div className="flex items-center justify-between gap-2 font-mono-tech text-[10px] tracking-wider">
-                  <div className="flex items-center gap-2 text-slate-300">
-                    <Layers className="w-3.5 h-3.5 text-[#38bdf8]" />
-                    <span>{t.dock.explodedTeardown}</span>
+              <div className="flex-1 flex flex-col gap-1 sm:gap-1.5 min-w-0">
+                <div className="flex items-center justify-between gap-2 font-mono-tech text-[9.5px] sm:text-[10px] tracking-wider">
+                  <div className="flex items-center gap-1.5 sm:gap-2 text-slate-300">
+                    <Layers className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#38bdf8] shrink-0" />
+                    <span className="truncate">{t.dock.explodedTeardown}</span>
                     <span className="text-[#38bdf8] font-bold">
                       {Math.round(explodeTarget * 100)}%
                     </span>
                   </div>
-                  <span className="text-slate-400">
+                  <span className="text-slate-400 whitespace-nowrap">
                     {TOTAL_COMPONENT_COUNT} {t.dock.componentsSuffix}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-1.5 sm:gap-2.5">
                   <button
                     type="button"
                     onClick={() => onExplodeChange(0)}
-                    className={`px-2 py-1 border font-mono-tech text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-1.5 sm:px-2 py-1 border font-mono-tech text-[9px] sm:text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
                       explodeTarget < 0.02
                         ? 'bg-white/15 border-[#38bdf8]/60 text-[#38bdf8]'
                         : 'border-white/12 text-slate-400 hover:text-white hover:border-white/25'
@@ -545,13 +575,13 @@ export function CadHud({
                     value={Math.round(explodeTarget * 100)}
                     onChange={(e) => onExplodeChange(Number(e.target.value) / 100)}
                     aria-label={t.dock.sliderAria}
-                    className="cad-slider flex-1"
+                    className="cad-slider flex-1 min-w-0"
                   />
 
                   <button
                     type="button"
                     onClick={() => onExplodeChange(1)}
-                    className={`px-2 py-1 border font-mono-tech text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-1.5 sm:px-2 py-1 border font-mono-tech text-[9px] sm:text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
                       explodeTarget > 0.98
                         ? 'bg-white/15 border-[#38bdf8]/60 text-[#38bdf8]'
                         : 'border-white/12 text-slate-400 hover:text-white hover:border-white/25'

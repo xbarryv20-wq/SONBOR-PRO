@@ -38,7 +38,10 @@ export interface TranslationBundle {
     sysTag: string;
     revTag: string;
     title: string;
+    credit: string;
     subtitle: string;
+    showTelemetry: string;
+    hideTelemetry: string;
     flowRate: string;
     flowUnit: string;
     chamber: string;
@@ -92,7 +95,7 @@ export interface TranslationBundle {
 export const TRANSLATIONS: Record<Language, TranslationBundle> = {
   en: {
     dir: 'ltr',
-    docTitle: 'Eco-Flow 3D CAD Teardown — Mechanical Engineering Simulator',
+    docTitle: 'Eco-Flow 3D CAD Teardown · By Ali Aoussedj',
     webgl: {
       tag: 'WEBGL CONTEXT UNAVAILABLE',
       title: '3D CAD Viewport Requires WebGL2',
@@ -103,7 +106,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       sysTag: 'SYS // HYDRAULIC-VALVE-01',
       revTag: 'REV 2.4 · CAD TEARDOWN',
       title: 'ECO-FLOW SOAP-INTEGRATED FAUCET',
+      credit: 'By Ali Aoussedj',
       subtitle: 'AISI 304 STAINLESS STEEL • SINGLE-HAND PUSH ACTUATION',
+      showTelemetry: 'METRICS',
+      hideTelemetry: 'HIDE',
       flowRate: 'FLOW RATE',
       flowUnit: 'L/MIN',
       chamber: 'CHAMBER',
@@ -269,7 +275,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
 
   fr: {
     dir: 'ltr',
-    docTitle: 'Eco-Flow Éclaté CAO 3D — Simulateur d’Ingénierie Mécanique',
+    docTitle: 'Eco-Flow Éclaté CAO 3D · Par Ali Aoussedj',
     webgl: {
       tag: 'CONTEXTE WEBGL INDISPONIBLE',
       title: 'La vue CAO 3D nécessite WebGL2',
@@ -280,7 +286,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       sysTag: 'SYS // VANNE-HYDRAULIQUE-01',
       revTag: 'RÉV 2.4 · ÉCLATÉ CAO',
       title: 'ROBINET ÉCO-DÉBIT À PORTE-SAVON INTÉGRÉ',
+      credit: 'Par Ali Aoussedj',
       subtitle: 'ACIER INOXYDABLE AISI 304 • COMMANDE À UNE MAIN',
+      showTelemetry: 'MESURES',
+      hideTelemetry: 'MASQUER',
       flowRate: 'DÉBIT',
       flowUnit: 'L/MIN',
       chamber: 'CHAMBRE',
@@ -447,7 +456,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
 
   ar: {
     dir: 'rtl',
-    docTitle: 'إيكو فلو — محاكي الهندسة الميكانيكية والتفكيك ثلاثي الأبعاد',
+    docTitle: 'إيكو فلو تفكيك CAD ثلاثي الأبعاد · بواسطة علي عوسج',
     webgl: {
       tag: 'سياق WEBGL غير متاح',
       title: 'يتطلب العرض ثلاثي الأبعاد دعم WebGL2',
@@ -458,7 +467,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       sysTag: 'النظام // صمام-هيدروليكي-01',
       revTag: 'إصدار 2.4 · تفكيك CAD',
       title: 'صنبور توفير المياه بحامل صابون مدمج',
+      credit: 'بواسطة علي عوسج',
       subtitle: 'فولاذ مقاوم للصدأ AISI 304 • تشغيل بالضغط بيد واحدة',
+      showTelemetry: 'القياسات',
+      hideTelemetry: 'إخفاء',
       flowRate: 'معدل التدفق',
       flowUnit: 'لتر/د',
       chamber: 'ضغط الحجرة',

@@ -69,6 +69,10 @@ export default function App() {
     document.documentElement.lang = language;
     document.documentElement.dir = t.dir;
     document.title = t.docTitle;
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) {
+      ogTitle.setAttribute('content', t.docTitle);
+    }
     try {
       window.localStorage.setItem(LANG_STORAGE_KEY, language);
     } catch {
