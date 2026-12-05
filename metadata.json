@@ -1,0 +1,6 @@
+{
+  "name": "Eco-Flow 3D CAD Teardown",
+  "description": "Interactive 3D CAD Teardown & Engineering Simulator for a Water-Saving Single-Hand Mechanical Faucet with Integrated Flat-Base Soap Dish.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
