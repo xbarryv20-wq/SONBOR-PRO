@@ -89,6 +89,17 @@ export interface TranslationBundle {
     explodedBtn: string;
     sliderAria: string;
   };
+  exhibition: {
+    badge: string;
+    projectTitle: string;
+    projectSubtitle: string;
+    inventorRole: string;
+    thankYou: string;
+    inapiName: string;
+    batnaName: string;
+    startButton: string;
+    hint: string;
+  };
   parts: Record<SubAssemblyId, LocalizedPartText>;
 }
 
@@ -161,6 +172,18 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       assembledBtn: 'ASSEMBLED [0%]',
       explodedBtn: 'EXPLODED [100%]',
       sliderAria: 'Exploded teardown percentage',
+    },
+    exhibition: {
+      badge: 'INVENTION EXHIBITION · INTERACTIVE 3D CAD',
+      projectTitle: 'Water-Saving Single-Hand Mechanical Faucet',
+      projectSubtitle: 'Integrated Flat-Base Soap Dish · ~65% Water Conservation',
+      inventorRole: 'Inventor & Mechanical Designer',
+      thankYou:
+        'Sincere gratitude to INAPI (Algerian National Institute of Industrial Property) and Université Batna 1 — El Hadj Lakhdar for the kind invitation to present this invention at the exhibition.',
+      inapiName: 'INAPI Algeria',
+      batnaName: 'Université Batna 1 — El Hadj Lakhdar',
+      startButton: 'START',
+      hint: 'Click START to explore the interactive 3D CAD teardown & hydraulic simulation',
     },
     parts: {
       body: {
@@ -343,6 +366,18 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       explodedBtn: 'ÉCLATÉ [100%]',
       sliderAria: 'Pourcentage de vue éclatée',
     },
+    exhibition: {
+      badge: 'EXPOSITION D’INVENTION · CAO 3D INTERACTIVE',
+      projectTitle: 'Robinet Mécanique Économe en Eau à Une Main',
+      projectSubtitle: 'Porte-Savon à Base Plate Intégré · ~65 % d’Économie d’Eau',
+      inventorRole: 'Inventeur & Concepteur Mécanique',
+      thankYou:
+        'Sincères remerciements à l’INAPI (Institut National Algérien de la Propriété Industrielle) et à l’Université Batna 1 — El Hadj Lakhdar pour l’aimable invitation à présenter cette invention lors de l’exposition.',
+      inapiName: 'INAPI Algérie',
+      batnaName: 'Université Batna 1 — El Hadj Lakhdar',
+      startButton: 'DÉMARRER',
+      hint: 'Cliquez sur DÉMARRER pour explorer l’éclaté CAO 3D et la simulation hydraulique',
+    },
     parts: {
       body: {
         name: 'Corps principal de vanne moulé',
@@ -522,6 +557,18 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       assembledBtn: 'مُجمّع [0%]',
       explodedBtn: 'مُفكك [100%]',
       sliderAria: 'نسبة التفكيك المتفجر',
+    },
+    exhibition: {
+      badge: 'معرض الابتكار · محاكاة CAD ثلاثية الأبعاد',
+      projectTitle: 'صنبور ميكانيكي موفر للمياه بيد واحدة',
+      projectSubtitle: 'حامل صابون مدمج بقاعدة مسطحة · توفير ~65% من المياه',
+      inventorRole: 'المخترع والمصمم الميكانيكي',
+      thankYou:
+        'خالص الشكر والتقدير للمعهد الوطني الجزائري للملكية الصناعية (INAPI) وجامعة باتنة 1 — الحاج لخضر على الدعوة الكريمة لعرض هذا الاختراع في المعرض.',
+      inapiName: 'INAPI الجزائر',
+      batnaName: 'جامعة باتنة 1 — الحاج لخضر',
+      startButton: 'ابدأ',
+      hint: 'اضغط على ابدأ لاستكشاف التفكيك ثلاثي الأبعاد والمحاكاة الهيدروليكية',
     },
     parts: {
       body: {

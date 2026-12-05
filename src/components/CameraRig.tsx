@@ -13,6 +13,7 @@ export interface CameraGoal {
 interface CameraRigProps {
   cameraGoal: CameraGoal | null;
   autoTour: boolean;
+  ambientIntroOrbit?: boolean;
   onUserInteract: () => void;
   isSoftwareGl: boolean;
 }
@@ -23,6 +24,7 @@ const _goalTarget = new THREE.Vector3();
 export function CameraRig({
   cameraGoal,
   autoTour,
+  ambientIntroOrbit = false,
   onUserInteract,
   isSoftwareGl,
 }: CameraRigProps) {
@@ -39,13 +41,27 @@ export function CameraRig({
     activeTransitionRef.current = true;
   }, [cameraGoal]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
 
     const dt = Math.min(delta, 0.05);
 
-    if (activeTransitionRef.current) {
+    if (ambientIntroOrbit) {
+      const t = state.clock.elapsedTime;
+      const baseAngle = Math.atan2(3.25, 3.65);
+      const radius = Math.hypot(3.25, 3.65);
+      const angle = baseAngle + Math.sin(t * 0.32) * 0.34;
+      _goalPos.set(
+        Math.sin(angle) * radius,
+        1.85 + Math.sin(t * 0.45) * 0.16,
+        Math.cos(angle) * radius,
+      );
+      _goalTarget.set(0.05, -0.05, 0.1);
+      const alpha = 1 - Math.exp(-3.5 * dt);
+      camera.position.lerp(_goalPos, alpha);
+      controls.target.lerp(_goalTarget, alpha);
+    } else if (activeTransitionRef.current) {
       const k = 5.5;
       const alpha = 1 - Math.exp(-k * dt);
       _goalPos.copy(goalPosRef.current);

@@ -13,6 +13,7 @@ import { FaucetAssembly } from './components/FaucetAssembly';
 import { CameraGoal, CameraRig } from './components/CameraRig';
 import { CadHud } from './components/CadHud';
 import { OperatingMode } from './components/CadHandGuide';
+import { ExhibitionIntroOverlay } from './components/ExhibitionIntroOverlay';
 import { Language, TRANSLATIONS } from './i18n/translations';
 
 const LANG_STORAGE_KEY = 'eco-flow-lang';
@@ -61,6 +62,7 @@ export default function App() {
   const [hoveredId, setHoveredId] = useState<SubAssemblyId | null>(null);
   const [showCallouts, setShowCallouts] = useState<boolean>(true);
   const [contextLost, setContextLost] = useState<boolean>(false);
+  const [hasStarted, setHasStarted] = useState<boolean>(false);
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
 
   const t = TRANSLATIONS[language];
@@ -143,6 +145,16 @@ export default function App() {
     setActivePreset(null);
   }, []);
 
+  const handleStartExhibition = useCallback(() => {
+    setHasStarted(true);
+    setActivePreset('iso');
+    setCameraGoal((prev) => ({
+      position: CAMERA_PRESETS.iso.position,
+      target: CAMERA_PRESETS.iso.target,
+      nonce: (prev?.nonce ?? 0) + 1,
+    }));
+  }, []);
+
   const handleLiveMetrics = useCallback((actuation: number, explode: number) => {
     setLiveActuation(actuation);
     setLiveExplode(explode);
@@ -210,6 +222,7 @@ export default function App() {
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (!hasStarted) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
       }
@@ -234,7 +247,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleSelectPart]);
+  }, [handleSelectPart, hasStarted]);
 
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-[#0b0d10]">
@@ -287,7 +300,7 @@ export default function App() {
               renderMode={renderMode}
               selectedId={selectedId}
               hoveredId={hoveredId}
-              showCallouts={showCallouts}
+              showCallouts={hasStarted && showCallouts}
               calloutButtonRefs={calloutButtonRefs}
               onSelectPart={(id) => handleSelectPart(id)}
               onHoverPart={setHoveredId}
@@ -296,6 +309,7 @@ export default function App() {
             <CameraRig
               cameraGoal={cameraGoal}
               autoTour={autoTour}
+              ambientIntroOrbit={!hasStarted}
               onUserInteract={handleUserInteract}
               isSoftwareGl={webglInfo.isSoftwareGl}
             />
@@ -303,44 +317,52 @@ export default function App() {
         </div>
       )}
 
-      <CadHud
-        language={language}
-        onLanguageChange={setLanguage}
-        explodeTarget={explodeTarget}
-        liveExplode={liveExplode}
-        liveActuation={liveActuation}
-        operatingMode={operatingMode}
-        showHandGuide={showHandGuide}
-        renderMode={renderMode}
-        activePreset={activePreset}
-        autoTour={autoTour}
-        selectedId={selectedId}
-        hoveredId={hoveredId}
-        showCallouts={showCallouts}
-        calloutButtonRefs={calloutButtonRefs}
-        onExplodeChange={(val) => {
-          setAutoTour(false);
-          setExplodeTarget(val);
-        }}
-        onSelectOperatingMode={(mode) => {
-          setAutoTour(false);
-          setExplodeTarget(0);
-          if (mode === 'mode1') {
-            setShowHandGuide(true);
-          }
-          setOperatingMode(mode);
-        }}
-        onToggleHandGuide={() => setShowHandGuide((v) => !v)}
-        onRenderModeChange={(mode) => {
-          setAutoTour(false);
-          setRenderMode(mode);
-        }}
-        onSelectPreset={handleSelectPreset}
-        onToggleAutoTour={() => setAutoTour((v) => !v)}
-        onSelectPart={handleSelectPart}
-        onHoverPart={setHoveredId}
-        onToggleCallouts={() => setShowCallouts((v) => !v)}
-      />
+      {!hasStarted ? (
+        <ExhibitionIntroOverlay
+          language={language}
+          onLanguageChange={setLanguage}
+          onStart={handleStartExhibition}
+        />
+      ) : (
+        <CadHud
+          language={language}
+          onLanguageChange={setLanguage}
+          explodeTarget={explodeTarget}
+          liveExplode={liveExplode}
+          liveActuation={liveActuation}
+          operatingMode={operatingMode}
+          showHandGuide={showHandGuide}
+          renderMode={renderMode}
+          activePreset={activePreset}
+          autoTour={autoTour}
+          selectedId={selectedId}
+          hoveredId={hoveredId}
+          showCallouts={showCallouts}
+          calloutButtonRefs={calloutButtonRefs}
+          onExplodeChange={(val) => {
+            setAutoTour(false);
+            setExplodeTarget(val);
+          }}
+          onSelectOperatingMode={(mode) => {
+            setAutoTour(false);
+            setExplodeTarget(0);
+            if (mode === 'mode1') {
+              setShowHandGuide(true);
+            }
+            setOperatingMode(mode);
+          }}
+          onToggleHandGuide={() => setShowHandGuide((v) => !v)}
+          onRenderModeChange={(mode) => {
+            setAutoTour(false);
+            setRenderMode(mode);
+          }}
+          onSelectPreset={handleSelectPreset}
+          onToggleAutoTour={() => setAutoTour((v) => !v)}
+          onSelectPart={handleSelectPart}
+          onHoverPart={setHoveredId}
+          onToggleCallouts={() => setShowCallouts((v) => !v)}
+        />
+      )}
     </main>
   );
 }

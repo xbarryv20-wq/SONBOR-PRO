@@ -174,11 +174,11 @@ export function CadHud({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
               <h1 className="text-xs sm:text-base font-bold tracking-wide text-slate-100 leading-tight">
                 {t.header.title}
               </h1>
-              <span className="inline-flex items-center px-2 py-0.5 border border-[#38bdf8]/50 bg-[#0ea5e9]/15 font-mono-tech text-[10px] sm:text-[11px] font-semibold tracking-wider text-[#7dd3fc] whitespace-nowrap">
+              <span className="inline-flex items-center px-2.5 py-0.5 border border-[#38bdf8]/65 bg-[#0ea5e9]/20 font-mono-tech text-xs sm:text-sm font-bold tracking-wider text-[#bae6fd] whitespace-nowrap shadow-[0_0_12px_rgba(56,189,248,0.18)]">
                 {t.header.credit}
               </span>
             </div>
