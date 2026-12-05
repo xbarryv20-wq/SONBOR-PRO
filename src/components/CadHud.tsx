@@ -76,7 +76,6 @@ export function CadHud({
   onToggleCallouts,
 }: CadHudProps) {
   const [dockCollapsed, setDockCollapsed] = useState(false);
-  const [mobileMetricsOpen, setMobileMetricsOpen] = useState(false);
 
   const t = TRANSLATIONS[language];
   const isRtl = t.dir === 'rtl';
@@ -85,13 +84,6 @@ export function CadHud({
     ? SUB_ASSEMBLIES.find((item) => item.id === selectedId) ?? null
     : null;
   const selectedPartText = selectedSpec ? t.parts[selectedSpec.id] : null;
-
-  // Derived hydraulic telemetry
-  const effectiveFlow = liveActuation * Math.max(0, 1 - liveExplode * 1.35);
-  const flowLpm = (effectiveFlow * 4.2).toFixed(1);
-  const chamberBar = (3.0 - effectiveFlow * 0.6).toFixed(1);
-  const springLoadN = (18.5 + liveActuation * 8.3).toFixed(1);
-  const teardownPct = Math.round(liveExplode * 100);
 
   return (
     <>
@@ -146,94 +138,9 @@ export function CadHud({
         className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between gap-2 hud-safe-pad"
       >
         {/* =================================================================
-            TOP BAR: SYSTEM HEADER + VIEW, LANGUAGE & RENDER CONTROLS
+            TOP BAR: VIEW, LANGUAGE & RENDER CONTROLS
            ================================================================= */}
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-2 sm:gap-3 min-w-0">
-          {/* System Header */}
-          <header className="pointer-events-auto bg-[#0a0e14]/90 border border-white/12 px-3 py-2 sm:px-4 sm:py-3 w-full lg:max-w-xl">
-            <div className="flex items-center justify-between gap-2 sm:gap-4 border-b border-white/10 pb-1.5 sm:pb-2 mb-1.5 sm:mb-2">
-              <span className="font-mono-tech text-[9.5px] sm:text-[11px] font-semibold tracking-[0.12em] sm:tracking-[0.14em] text-[#38bdf8] truncate">
-                {t.header.sysTag}
-              </span>
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="font-mono-tech text-[9px] sm:text-[10px] tracking-wider text-slate-400 hidden sm:inline">
-                  {t.header.revTag}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setMobileMetricsOpen((v) => !v)}
-                  className="sm:hidden flex items-center gap-1 px-1.5 py-0.5 border border-white/15 bg-white/5 font-mono-tech text-[9px] text-slate-300 cursor-pointer"
-                >
-                  {mobileMetricsOpen ? t.header.hideTelemetry : t.header.showTelemetry}
-                  {mobileMetricsOpen ? (
-                    <ChevronUp className="w-2.5 h-2.5" />
-                  ) : (
-                    <ChevronDown className="w-2.5 h-2.5" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-              <h1 className="text-xs sm:text-base font-bold tracking-wide text-slate-100 leading-tight">
-                {t.header.title}
-              </h1>
-              <span className="inline-flex items-center px-2.5 py-0.5 border border-[#38bdf8]/65 bg-[#0ea5e9]/20 font-mono-tech text-xs sm:text-sm font-bold tracking-wider text-[#bae6fd] whitespace-nowrap shadow-[0_0_12px_rgba(56,189,248,0.18)]">
-                {t.header.credit}
-              </span>
-            </div>
-            <p className="font-mono-tech text-[9.5px] sm:text-[11px] tracking-wider text-slate-400 mt-0.5 truncate">
-              {t.header.subtitle}
-            </p>
-
-            {/* Live Telemetry Bar (always visible on sm+, toggleable on mobile phones) */}
-            <div
-              className={`${
-                mobileMetricsOpen ? 'grid' : 'hidden sm:grid'
-              } mt-2 sm:mt-2.5 pt-2 border-t border-white/10 grid-cols-2 sm:grid-cols-4 gap-x-3 sm:gap-x-4 gap-y-1.5 font-mono-tech text-[10px] sm:text-[11px]`}
-            >
-              <div>
-                <span className="text-slate-500 block text-[8.5px] sm:text-[9px] tracking-wider">
-                  {t.header.flowRate}
-                </span>
-                <span
-                  className={effectiveFlow > 0.05 ? 'text-[#38bdf8] font-semibold' : 'text-slate-200'}
-                >
-                  {flowLpm} {t.header.flowUnit}
-                </span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[8.5px] sm:text-[9px] tracking-wider">
-                  {t.header.chamber}
-                </span>
-                <span className="text-slate-200">
-                  {chamberBar} {t.header.barUnit}
-                </span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[8.5px] sm:text-[9px] tracking-wider">
-                  {t.header.springLoad}
-                </span>
-                <span
-                  className={liveActuation > 0.1 ? 'text-[#f59e0b] font-semibold' : 'text-slate-200'}
-                >
-                  {springLoadN} {t.header.newtonUnit}
-                </span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[8.5px] sm:text-[9px] tracking-wider">
-                  {t.header.teardown}
-                </span>
-                <span className="text-slate-200">
-                  {teardownPct}%{' '}
-                  <span className="text-[#38bdf8] text-[9px] sm:text-[10px]">
-                    {t.header.savedBadge}
-                  </span>
-                </span>
-              </div>
-            </div>
-          </header>
-
+        <div className="flex justify-start lg:justify-end min-w-0">
           {/* View, Language & Render Controls */}
           <div className="pointer-events-auto flex flex-col items-start lg:items-end gap-1.5 sm:gap-2 max-w-full min-w-0">
             {/* Row 1: Language Switcher + Render Modes (horizontally scrollable on narrow mobile) */}
