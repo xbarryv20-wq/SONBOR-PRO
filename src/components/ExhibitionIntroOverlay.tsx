@@ -8,7 +8,7 @@ interface ExhibitionIntroOverlayProps {
   onStart: () => void;
 }
 
-const PORTRAIT_SRC = '/assets/aistudio/gemini_google_com_20261206-003210_image_d1f85959.png';
+const PORTRAIT_SRC = '/assets/aistudio/gemini_google_com_20261206-003944_image_a17a29ad.png';
 const INAPI_LOGO_SRC = '/assets/aistudio/image_91e33bb4.png';
 const BATNA_LOGO_SRC = '/assets/aistudio/image_ea808ac6.png';
 
