@@ -14,6 +14,7 @@ import { CameraGoal, CameraRig } from './components/CameraRig';
 import { CadHud } from './components/CadHud';
 import { OperatingMode } from './components/CadHandGuide';
 import { ExhibitionIntroOverlay } from './components/ExhibitionIntroOverlay';
+import { FeaturesFullscreenView } from './components/FeaturesFullscreenView';
 import { Language, TRANSLATIONS } from './i18n/translations';
 
 const LANG_STORAGE_KEY = 'eco-flow-lang';
@@ -63,6 +64,7 @@ export default function App() {
   const [showCallouts, setShowCallouts] = useState<boolean>(true);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [hasStarted, setHasStarted] = useState<boolean>(false);
+  const [showFeatures, setShowFeatures] = useState<boolean>(false);
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
 
   const t = TRANSLATIONS[language];
@@ -97,7 +99,10 @@ export default function App() {
     nonce: 0,
   }));
 
+  const assemblyAnimationActiveRef = useRef<boolean>(false);
+
   const handleSelectPreset = useCallback((presetKey: CameraPresetKey) => {
+    assemblyAnimationActiveRef.current = false;
     const preset = CAMERA_PRESETS[presetKey];
     setAutoTour(false);
     setActivePreset(presetKey);
@@ -110,6 +115,7 @@ export default function App() {
 
   const handleSelectPart = useCallback(
     (id: SubAssemblyId | null) => {
+      assemblyAnimationActiveRef.current = false;
       setSelectedId(id);
       if (!id) return;
       const spec = SUB_ASSEMBLIES.find((s) => s.id === id);
@@ -141,18 +147,42 @@ export default function App() {
   );
 
   const handleUserInteract = useCallback(() => {
+    assemblyAnimationActiveRef.current = false;
     setAutoTour(false);
     setActivePreset(null);
   }, []);
 
   const handleStartExhibition = useCallback(() => {
+    setShowFeatures(false);
     setHasStarted(true);
     setActivePreset('iso');
+    setExplodeTarget(1.0);
+    assemblyAnimationActiveRef.current = true;
     setCameraGoal((prev) => ({
       position: CAMERA_PRESETS.iso.position,
       target: CAMERA_PRESETS.iso.target,
       nonce: (prev?.nonce ?? 0) + 1,
     }));
+
+    let startTime: number | null = null;
+    const duration = 2000;
+    const animateAssembly = (timestamp: number) => {
+      if (!assemblyAnimationActiveRef.current) return;
+      if (!startTime) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      // Smooth ease-out cubic
+      const easeProgress = 1 - Math.pow(1 - progress, 3);
+      const currentVal = 1.0 * (1 - easeProgress);
+      setExplodeTarget(currentVal);
+
+      if (progress < 1 && assemblyAnimationActiveRef.current) {
+        requestAnimationFrame(animateAssembly);
+      } else {
+        assemblyAnimationActiveRef.current = false;
+      }
+    };
+    requestAnimationFrame(animateAssembly);
   }, []);
 
   const handleLiveMetrics = useCallback((actuation: number, explode: number) => {
@@ -222,7 +252,12 @@ export default function App() {
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!hasStarted) return;
+      if (e.code === 'Escape') {
+        setShowFeatures(false);
+        setSelectedId(null);
+        return;
+      }
+      if (!hasStarted || showFeatures) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
       }
@@ -237,8 +272,6 @@ export default function App() {
           }
           return next;
         });
-      } else if (e.code === 'Escape') {
-        setSelectedId(null);
       } else if (e.key >= '1' && e.key <= '6') {
         const idx = Number(e.key) - 1;
         const spec = SUB_ASSEMBLIES[idx];
@@ -247,7 +280,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleSelectPart, hasStarted]);
+  }, [handleSelectPart, hasStarted, showFeatures]);
 
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-[#0b0d10]">
@@ -322,6 +355,7 @@ export default function App() {
           language={language}
           onLanguageChange={setLanguage}
           onStart={handleStartExhibition}
+          onExploreFeatures={() => setShowFeatures(true)}
         />
       ) : (
         <CadHud
@@ -340,10 +374,12 @@ export default function App() {
           showCallouts={showCallouts}
           calloutButtonRefs={calloutButtonRefs}
           onExplodeChange={(val) => {
+            assemblyAnimationActiveRef.current = false;
             setAutoTour(false);
             setExplodeTarget(val);
           }}
           onSelectOperatingMode={(mode) => {
+            assemblyAnimationActiveRef.current = false;
             setAutoTour(false);
             setExplodeTarget(0);
             if (mode === 'mode1') {
@@ -351,8 +387,12 @@ export default function App() {
             }
             setOperatingMode(mode);
           }}
-          onToggleHandGuide={() => setShowHandGuide((v) => !v)}
+          onToggleHandGuide={() => {
+            assemblyAnimationActiveRef.current = false;
+            setShowHandGuide((v) => !v);
+          }}
           onRenderModeChange={(mode) => {
+            assemblyAnimationActiveRef.current = false;
             setAutoTour(false);
             setRenderMode(mode);
           }}
@@ -363,6 +403,14 @@ export default function App() {
           onToggleCallouts={() => setShowCallouts((v) => !v)}
         />
       )}
+
+      <FeaturesFullscreenView
+        language={language}
+        open={showFeatures}
+        onLanguageChange={setLanguage}
+        onBack={() => setShowFeatures(false)}
+        onStart3d={handleStartExhibition}
+      />
     </main>
   );
 }

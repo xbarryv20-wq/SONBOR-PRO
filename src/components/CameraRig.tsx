@@ -14,6 +14,7 @@ interface CameraRigProps {
   cameraGoal: CameraGoal | null;
   autoTour: boolean;
   ambientIntroOrbit?: boolean;
+  cinematicOrbit?: boolean;
   onUserInteract: () => void;
   isSoftwareGl: boolean;
 }
@@ -25,6 +26,7 @@ export function CameraRig({
   cameraGoal,
   autoTour,
   ambientIntroOrbit = false,
+  cinematicOrbit = false,
   onUserInteract,
   isSoftwareGl,
 }: CameraRigProps) {
@@ -59,6 +61,35 @@ export function CameraRig({
       );
       _goalTarget.set(0.05, -0.05, 0.1);
       const alpha = 1 - Math.exp(-3.5 * dt);
+      camera.position.lerp(_goalPos, alpha);
+      controls.target.lerp(_goalTarget, alpha);
+    } else if (cinematicOrbit) {
+      const t = state.clock.elapsedTime;
+      const gx = goalPosRef.current.x;
+      const gy = goalPosRef.current.y;
+      const gz = goalPosRef.current.z;
+      const tx = goalTargetRef.current.x;
+      const ty = goalTargetRef.current.y;
+      const tz = goalTargetRef.current.z;
+
+      const relX = gx - tx;
+      const relZ = gz - tz;
+      const baseAngle = Math.atan2(relX, relZ);
+      const radius = Math.hypot(relX, relZ);
+      const sweepAngle = THREE.MathUtils.clamp(
+        baseAngle + Math.sin(t * 0.48) * 0.42,
+        -Math.PI * 0.44,
+        Math.PI * 0.44,
+      );
+
+      _goalPos.set(
+        tx + Math.sin(sweepAngle) * radius,
+        gy + Math.sin(t * 0.62) * 0.16,
+        Math.max(1.35, tz + Math.cos(sweepAngle) * radius),
+      );
+      _goalTarget.set(tx, ty + Math.cos(t * 0.5) * 0.03, tz);
+
+      const alpha = 1 - Math.exp(-2.8 * dt);
       camera.position.lerp(_goalPos, alpha);
       controls.target.lerp(_goalTarget, alpha);
     } else if (activeTransitionRef.current) {

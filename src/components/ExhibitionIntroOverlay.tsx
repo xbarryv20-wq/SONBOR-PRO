@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ArrowLeft, Globe, Play, User } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Globe, Layers, Play, User } from 'lucide-react';
 import { LANGUAGE_OPTIONS, Language, TRANSLATIONS } from '../i18n/translations';
 
 interface ExhibitionIntroOverlayProps {
   language: Language;
   onLanguageChange: (lang: Language) => void;
   onStart: () => void;
+  onExploreFeatures: () => void;
 }
 
 const PORTRAIT_SRC = '/assets/aistudio/gemini_google_com_20261206-003944_image_a17a29ad.png';
@@ -16,6 +17,7 @@ export function ExhibitionIntroOverlay({
   language,
   onLanguageChange,
   onStart,
+  onExploreFeatures,
 }: ExhibitionIntroOverlayProps) {
   const t = TRANSLATIONS[language];
   const isRtl = t.dir === 'rtl';
@@ -290,21 +292,36 @@ export function ExhibitionIntroOverlay({
           </p>
         </div>
 
-        {/* Bottom Action: START Button */}
-        <div className="relative z-10 mt-4 sm:mt-5 pt-3.5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="font-mono-tech text-[10px] text-slate-400 text-center sm:text-start">
+        {/* Bottom Actions: EXPLORE FEATURES + START */}
+        <div className="relative z-10 mt-4 sm:mt-5 pt-3.5 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-3">
+          <p className="font-mono-tech text-[10px] text-slate-400 text-center md:text-start">
             {t.exhibition.hint}
           </p>
 
-          <button
-            type="button"
-            onClick={onStart}
-            className="w-full sm:w-auto flex items-center justify-center gap-2.5 px-7 py-2.5 bg-[#38bdf8] hover:bg-[#7dd3fc] active:scale-[0.99] text-[#05080c] border border-[#bae6fd] shadow-[0_0_22px_rgba(56,189,248,0.45)] font-mono-tech text-xs sm:text-sm font-bold tracking-wider transition-all cursor-pointer shrink-0"
-          >
-            <Play className="w-4 h-4 fill-current" />
-            <span>{t.exhibition.startButton}</span>
-            {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
-          </button>
+          <div className="w-full md:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onExploreFeatures}
+              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0e1726] hover:bg-[#152338] text-[#7dd3fc] hover:text-white border border-[#38bdf8]/55 font-mono-tech text-xs sm:text-[13px] font-semibold tracking-wider transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Layers className="w-4 h-4 text-[#38bdf8] shrink-0" />
+              <span>{t.exhibition.exploreFeaturesButton}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onStart}
+              className="flex items-center justify-center gap-2.5 px-7 py-2.5 bg-[#38bdf8] hover:bg-[#7dd3fc] active:scale-[0.99] text-[#05080c] border border-[#bae6fd] shadow-[0_0_22px_rgba(56,189,248,0.45)] font-mono-tech text-xs sm:text-sm font-bold tracking-wider transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Play className="w-4 h-4 fill-current shrink-0" />
+              <span>{t.exhibition.startButton}</span>
+              {isRtl ? (
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+              ) : (
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>
