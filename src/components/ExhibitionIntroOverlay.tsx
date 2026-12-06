@@ -97,7 +97,7 @@ export function ExhibitionIntroOverlay({
       aria-labelledby="exhibition-title"
     >
       <div
-        className={`cad-card-breathe relative w-full max-w-3xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6 lg:p-7 border ${
+        className={`cad-card-breathe relative w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden border ${
           isLight
             ? 'bg-white/98 text-slate-900 border-sky-500/50 shadow-[0_24px_60px_rgba(15,23,42,0.14)]'
             : 'bg-[#0a0e14]/96 text-white border-[#38bdf8]/40 shadow-[0_10px_32px_rgba(0,0,0,0.55)]'
@@ -113,26 +113,27 @@ export function ExhibitionIntroOverlay({
 
         {/* Corner CAD registration brackets */}
         <span
-          className={`pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 ${
+          className={`pointer-events-none absolute top-0 left-0 z-20 w-3 h-3 border-t-2 border-l-2 ${
             isLight ? 'border-sky-600' : 'border-[#38bdf8]'
           }`}
         />
         <span
-          className={`pointer-events-none absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 ${
+          className={`pointer-events-none absolute top-0 right-0 z-20 w-3 h-3 border-t-2 border-r-2 ${
             isLight ? 'border-sky-600' : 'border-[#38bdf8]'
           }`}
         />
         <span
-          className={`pointer-events-none absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 ${
+          className={`pointer-events-none absolute bottom-0 left-0 z-20 w-3 h-3 border-b-2 border-l-2 ${
             isLight ? 'border-sky-600' : 'border-[#38bdf8]'
           }`}
         />
         <span
-          className={`pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 ${
+          className={`pointer-events-none absolute bottom-0 right-0 z-20 w-3 h-3 border-b-2 border-r-2 ${
             isLight ? 'border-sky-600' : 'border-[#38bdf8]'
           }`}
         />
 
+        <div className="relative z-10 overflow-y-auto p-4 sm:p-6 lg:p-7">
         {/* Top Bar: Exhibition Tag + Theme & Language Switcher */}
         <div
           className={`relative z-10 flex flex-wrap items-center justify-between gap-2 border-b pb-3 ${
@@ -373,14 +374,14 @@ export function ExhibitionIntroOverlay({
 
         {/* Institutional Logos + Formal Exhibition Thank-You */}
         <div
-          className={`relative z-10 mt-4 sm:mt-5 pt-4 border-t ${
+          className={`static overflow-visible mt-4 sm:mt-5 pt-4 border-t ${
             isLight ? 'border-slate-200' : 'border-white/10'
           }`}
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="static flex flex-col sm:grid sm:grid-cols-3 gap-3 mb-4 overflow-visible">
             {/* INAPI Badge */}
             <div
-              className={`flex items-center gap-3 px-3 py-2 rounded-sm border ${
+              className={`static overflow-visible flex items-center gap-3 px-3 py-2.5 rounded-sm border ${
                 isLight
                   ? 'bg-slate-50 border-slate-200 shadow-xs'
                   : 'bg-[#f8fafc] border-white/30 shadow-sm'
@@ -389,13 +390,13 @@ export function ExhibitionIntroOverlay({
               <img
                 src={INAPI_LOGO_SRC}
                 alt={t.exhibition.inapiName}
-                className="h-9 sm:h-10 w-auto max-w-[110px] object-contain shrink-0"
+                className="h-9 sm:h-10 w-auto max-w-[104px] object-contain shrink-0"
               />
-              <div className="min-w-0">
-                <div className="text-[10.5px] sm:text-xs font-bold text-slate-900 leading-tight">
+              <div className="min-w-0 flex-1">
+                <div className="text-[10.5px] sm:text-xs font-bold text-slate-900 leading-tight break-words">
                   {t.exhibition.inapiName}
                 </div>
-                <div className="text-[9px] text-slate-600 leading-tight mt-0.5 truncate">
+                <div className="text-[9px] text-slate-600 leading-tight mt-0.5 break-words">
                   Propriété Industrielle
                 </div>
               </div>
@@ -403,7 +404,7 @@ export function ExhibitionIntroOverlay({
 
             {/* Université Batna 1 Badge */}
             <div
-              className={`flex items-center gap-3 px-3 py-2 rounded-sm border ${
+              className={`static overflow-visible flex items-center gap-3 px-3 py-2.5 rounded-sm border ${
                 isLight
                   ? 'bg-slate-50 border-slate-200 shadow-xs'
                   : 'bg-[#f8fafc] border-white/30 shadow-sm'
@@ -414,11 +415,11 @@ export function ExhibitionIntroOverlay({
                 alt={t.exhibition.batnaName}
                 className="h-9 sm:h-10 w-9 sm:w-10 object-contain shrink-0"
               />
-              <div className="min-w-0">
-                <div className="text-[10.5px] sm:text-xs font-bold text-slate-900 leading-tight truncate">
+              <div className="min-w-0 flex-1">
+                <div className="text-[10.5px] sm:text-xs font-bold text-slate-900 leading-tight break-words">
                   {t.exhibition.batnaName}
                 </div>
-                <div className="text-[9px] text-slate-600 leading-tight mt-0.5 truncate">
+                <div className="text-[9px] text-slate-600 leading-tight mt-0.5 break-words">
                   جامعة باتنة 1 — الحاج لخضر
                 </div>
               </div>
@@ -426,22 +427,24 @@ export function ExhibitionIntroOverlay({
 
             {/* Chenikhar Expo Badge */}
             <div
-              className={`flex items-center gap-3 px-3 py-2 rounded-sm border ${
+              className={`static overflow-visible flex items-center gap-3 px-3 py-2.5 rounded-sm border ${
                 isLight
                   ? 'bg-slate-50 border-slate-200 shadow-xs'
                   : 'bg-[#f8fafc] border-white/30 shadow-sm'
               }`}
             >
-              <img
-                src={CHENIKHAR_LOGO_SRC}
-                alt="Chenikhar Expo"
-                className="h-9 sm:h-10 w-9 sm:w-10 object-contain shrink-0 rounded"
-              />
-              <div className="min-w-0">
-                <div className="text-[10.5px] sm:text-xs font-bold text-slate-900 leading-tight truncate">
+              <div className="shrink-0 p-1 bg-white rounded border border-slate-200/80 flex items-center justify-center">
+                <img
+                  src={CHENIKHAR_LOGO_SRC}
+                  alt="Chenikhar Expo"
+                  className="h-8 w-8 sm:h-9 sm:w-9 object-contain block"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[10.5px] sm:text-xs font-bold text-slate-900 leading-tight break-words">
                   {t.exhibition.chenikharName}
                 </div>
-                <div className="text-[9px] text-slate-600 leading-tight mt-0.5 truncate">
+                <div className="text-[9px] text-slate-600 leading-tight mt-0.5 break-words">
                   FOIRES & SALONS
                 </div>
               </div>
@@ -449,7 +452,7 @@ export function ExhibitionIntroOverlay({
           </div>
 
           <p
-            className={`mt-3 text-xs sm:text-[13px] leading-relaxed text-center sm:text-start ${
+            className={`static text-xs sm:text-[13px] leading-relaxed text-center sm:text-start ${
               isLight ? 'text-slate-700' : 'text-slate-300'
             }`}
           >
@@ -459,7 +462,7 @@ export function ExhibitionIntroOverlay({
 
         {/* Bottom Actions: EXPLORE FEATURES + START */}
         <div
-          className={`relative z-10 mt-4 sm:mt-5 pt-3.5 border-t flex flex-col md:flex-row items-center justify-between gap-3 ${
+          className={`static mt-4 sm:mt-5 pt-3.5 border-t flex flex-col md:flex-row items-center justify-between gap-3 ${
             isLight ? 'border-slate-200' : 'border-white/10'
           }`}
         >
@@ -503,6 +506,7 @@ export function ExhibitionIntroOverlay({
               )}
             </button>
           </div>
+        </div>
         </div>
       </div>
     </div>
