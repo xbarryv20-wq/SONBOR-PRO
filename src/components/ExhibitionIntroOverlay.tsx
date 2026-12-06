@@ -12,6 +12,7 @@ interface ExhibitionIntroOverlayProps {
 const PORTRAIT_SRC = '/assets/aistudio/gemini_google_com_20261206-003944_image_a17a29ad.png';
 const INAPI_LOGO_SRC = '/assets/aistudio/image_91e33bb4.png';
 const BATNA_LOGO_SRC = '/assets/aistudio/image_ea808ac6.png';
+const CHENIKHAR_LOGO_SRC = '/assets/aistudio/image_f3020a45.png';
 
 export function ExhibitionIntroOverlay({
   language,
@@ -251,37 +252,54 @@ export function ExhibitionIntroOverlay({
 
         {/* Institutional Logos + Formal Exhibition Thank-You */}
         <div className="relative z-10 mt-4 sm:mt-5 pt-4 border-t border-white/10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
             {/* INAPI Badge */}
-            <div className="flex items-center gap-3 bg-[#f8fafc] border border-white/30 px-3 py-2 shadow-sm">
+            <div className="flex items-center gap-3 bg-[#f8fafc] border border-white/30 px-3 py-2 shadow-sm rounded-sm">
               <img
                 src={INAPI_LOGO_SRC}
                 alt={t.exhibition.inapiName}
-                className="h-10 sm:h-11 w-auto max-w-[130px] object-contain shrink-0"
+                className="h-9 sm:h-10 w-auto max-w-[110px] object-contain shrink-0"
               />
               <div className="min-w-0">
-                <div className="text-[11px] sm:text-xs font-bold text-slate-900 leading-tight">
+                <div className="text-[10.5px] sm:text-xs font-bold text-slate-900 leading-tight">
                   {t.exhibition.inapiName}
                 </div>
-                <div className="text-[9.5px] text-slate-600 leading-tight mt-0.5">
-                  Institut National Algérien de la Propriété Industrielle
+                <div className="text-[9px] text-slate-600 leading-tight mt-0.5 truncate">
+                  Propriété Industrielle
                 </div>
               </div>
             </div>
 
             {/* Université Batna 1 Badge */}
-            <div className="flex items-center gap-3 bg-[#f8fafc] border border-white/30 px-3 py-2 shadow-sm">
+            <div className="flex items-center gap-3 bg-[#f8fafc] border border-white/30 px-3 py-2 shadow-sm rounded-sm">
               <img
                 src={BATNA_LOGO_SRC}
                 alt={t.exhibition.batnaName}
-                className="h-10 sm:h-11 w-10 sm:w-11 object-contain shrink-0"
+                className="h-9 sm:h-10 w-9 sm:w-10 object-contain shrink-0"
               />
               <div className="min-w-0">
-                <div className="text-[11px] sm:text-xs font-bold text-slate-900 leading-tight">
+                <div className="text-[10.5px] sm:text-xs font-bold text-slate-900 leading-tight truncate">
                   {t.exhibition.batnaName}
                 </div>
-                <div className="text-[9.5px] text-slate-600 leading-tight mt-0.5">
+                <div className="text-[9px] text-slate-600 leading-tight mt-0.5 truncate">
                   جامعة باتنة 1 — الحاج لخضر
+                </div>
+              </div>
+            </div>
+
+            {/* Chenikhar Expo Badge */}
+            <div className="flex items-center gap-3 bg-[#f8fafc] border border-white/30 px-3 py-2 shadow-sm rounded-sm">
+              <img
+                src={CHENIKHAR_LOGO_SRC}
+                alt="Chenikhar Expo"
+                className="h-9 sm:h-10 w-9 sm:w-10 object-contain shrink-0 rounded"
+              />
+              <div className="min-w-0">
+                <div className="text-[10.5px] sm:text-xs font-bold text-slate-900 leading-tight truncate">
+                  {t.exhibition.chenikharName}
+                </div>
+                <div className="text-[9px] text-slate-600 leading-tight mt-0.5 truncate">
+                  FOIRES & SALONS
                 </div>
               </div>
             </div>

@@ -99,6 +99,7 @@ export interface TranslationBundle {
     thankYou: string;
     inapiName: string;
     batnaName: string;
+    chenikharName: string;
     exploreFeaturesButton: string;
     startButton: string;
     hint: string;
@@ -225,9 +226,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       projectSubtitle: 'Integrated Flat-Base Soap Dish · ~65% Water Conservation',
       inventorRole: 'Inventor & Mechanical Designer',
       thankYou:
-        'Sincere gratitude to INAPI (Algerian National Institute of Industrial Property) and Université Batna 1 — El Hadj Lakhdar for the kind invitation to present this invention at the exhibition.',
+        'Sincere gratitude to INAPI (Algerian National Institute of Industrial Property), Université Batna 1 — El Hadj Lakhdar, and Chenikhar Expo for the kind invitation and support to present this invention at the exhibition.',
       inapiName: 'INAPI Algeria',
       batnaName: 'Université Batna 1 — El Hadj Lakhdar',
+      chenikharName: 'Chenikhar Expo',
       exploreFeaturesButton: 'EXPLORE FEATURES',
       startButton: 'START',
       hint: 'Click START for the 3D CAD teardown or EXPLORE FEATURES for the complete product brief',
@@ -549,9 +551,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       projectSubtitle: 'Porte-Savon à Base Plate Intégré · ~65 % d’Économie d’Eau',
       inventorRole: 'Inventeur & Concepteur Mécanique',
       thankYou:
-        'Sincères remerciements à l’INAPI (Institut National Algérien de la Propriété Industrielle) et à l’Université Batna 1 — El Hadj Lakhdar pour l’aimable invitation à présenter cette invention lors de l’exposition.',
+        'Sincères remerciements à l’INAPI (Institut National Algérien de la Propriété Industrielle), à l’Université Batna 1 — El Hadj Lakhdar et à Chenikhar Expo pour l’aimable invitation à présenter cette invention lors de l’exposition.',
       inapiName: 'INAPI Algérie',
       batnaName: 'Université Batna 1 — El Hadj Lakhdar',
+      chenikharName: 'Chenikhar Expo',
       exploreFeaturesButton: 'EXPLORER LES FONCTIONNALITÉS',
       startButton: 'DÉMARRER',
       hint: 'Cliquez sur DÉMARRER pour l’éclaté CAO 3D ou EXPLORER LES FONCTIONNALITÉS pour le dossier complet',
@@ -872,9 +875,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       projectSubtitle: 'حامل صابون مدمج بقاعدة مسطحة · توفير ~65% من المياه',
       inventorRole: 'المخترع والمصمم الميكانيكي',
       thankYou:
-        'خالص الشكر والتقدير للمعهد الوطني الجزائري للملكية الصناعية (INAPI) وجامعة باتنة 1 — الحاج لخضر على الدعوة الكريمة لعرض هذا الاختراع في المعرض.',
+        'خالص الشكر والتقدير للمعهد الوطني الجزائري للملكية الصناعية (INAPI)، وجامعة باتنة 1 — الحاج لخضر، ومعارض شنيخار (Chenikhar Expo) على الدعوة الكريمة ودعم عرض هذا الاختراع في المعرض.',
       inapiName: 'INAPI الجزائر',
       batnaName: 'جامعة باتنة 1 — الحاج لخضر',
+      chenikharName: 'معارض شنيخار — Chenikhar Expo',
       exploreFeaturesButton: 'استكشف الميزات',
       startButton: 'ابدأ',
       hint: 'اضغط على ابدأ للعرض ثلاثي الأبعاد أو استكشف الميزات لعرض المواصفات والفوائد الكاملة',
