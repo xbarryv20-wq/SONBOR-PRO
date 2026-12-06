@@ -8,6 +8,7 @@ import { createMaterialBank } from '../three/proceduralMaterials';
 
 interface StudioStageProps {
   isSoftwareGl: boolean;
+  theme?: 'dark' | 'light';
 }
 
 function createRoundedRectPath(
@@ -47,7 +48,7 @@ function createRoundedRectPath(
   return p;
 }
 
-export function StudioStage({ isSoftwareGl }: StudioStageProps) {
+export function StudioStage({ isSoftwareGl, theme = 'dark' }: StudioStageProps) {
   const { gl, scene } = useThree();
 
   useEffect(() => {
@@ -190,15 +191,17 @@ export function StudioStage({ isSoftwareGl }: StudioStageProps) {
     return () => kitchenAssets.dispose();
   }, [kitchenAssets]);
 
+  const stageBgColor = theme === 'light' ? '#eef3f8' : '#0b0d10';
+
   return (
     <>
-      <color attach="background" args={['#0b0d10']} />
-      <fog attach="fog" args={['#0b0d10', 11, 26]} />
+      <color attach="background" args={[stageBgColor]} />
+      <fog attach="fog" args={[stageBgColor, 11, 26]} />
 
       {/* Balanced 3-Point Studio & Kitchen Architectural Lighting */}
       <directionalLight
         position={[4.2, 6.2, 4.8]}
-        intensity={2.05}
+        intensity={theme === 'light' ? 2.25 : 2.05}
         color="#fff7ed"
         castShadow={!isSoftwareGl}
         shadow-mapSize-width={1024}
@@ -214,7 +217,13 @@ export function StudioStage({ isSoftwareGl }: StudioStageProps) {
       />
 
       {/* Cool Sky / Ground Fill */}
-      <hemisphereLight args={['#b8d4ff', '#161b24', 0.85]} />
+      <hemisphereLight
+        args={[
+          theme === 'light' ? '#ffffff' : '#b8d4ff',
+          theme === 'light' ? '#cbd5e1' : '#161b24',
+          theme === 'light' ? 1.15 : 0.85,
+        ]}
+      />
 
       {/* Rim Light to separate brushed stainless edges */}
       <directionalLight position={[-4.0, 3.6, 2.2]} intensity={1.15} color="#93c5fd" />

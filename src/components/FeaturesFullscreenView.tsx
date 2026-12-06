@@ -14,6 +14,8 @@ import {
   ShieldCheck,
   Sparkles,
   Wrench,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { LANGUAGE_OPTIONS, Language, TRANSLATIONS } from '../i18n/translations';
 
@@ -21,7 +23,9 @@ interface FeaturesFullscreenViewProps {
   language: Language;
   open: boolean;
   hasStarted?: boolean;
+  theme: 'dark' | 'light';
   onLanguageChange: (lang: Language) => void;
+  onToggleTheme: () => void;
   onBack: () => void;
   onStart3d: () => void;
 }
@@ -34,7 +38,9 @@ export function FeaturesFullscreenView({
   language,
   open,
   hasStarted = false,
+  theme,
   onLanguageChange,
+  onToggleTheme,
   onBack,
   onStart3d,
 }: FeaturesFullscreenViewProps) {
@@ -268,10 +274,14 @@ export function FeaturesFullscreenView({
   const totalStepsDisplay = String(totalItems).padStart(2, '0');
   const primaryActionLabel = hasStarted ? fv.returnTo3dButton : fv.start3dButton;
 
+  const isLight = theme === 'light';
+
   return (
     <div
       dir={t.dir}
-      className="fixed inset-0 z-50 flex flex-col bg-[#070a0f] text-slate-100 overflow-hidden"
+      className={`fixed inset-0 z-50 flex flex-col overflow-hidden ${
+        isLight ? 'bg-[#f4f7fb] text-slate-900' : 'bg-[#070a0f] text-slate-100'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="features-fullscreen-title"
@@ -279,40 +289,59 @@ export function FeaturesFullscreenView({
       {/* Subtle full-screen technical blueprint grid backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-35"
+        className={`pointer-events-none absolute inset-0 ${
+          isLight ? 'opacity-45' : 'opacity-35'
+        }`}
         style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(56,189,248,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,0.05) 1px, transparent 1px)',
+          backgroundImage: isLight
+            ? 'linear-gradient(to right, rgba(2,132,199,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(2,132,199,0.06) 1px, transparent 1px)'
+            : 'linear-gradient(to right, rgba(56,189,248,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,0.05) 1px, transparent 1px)',
           backgroundSize: '36px 36px',
         }}
       />
 
       {/* =================================================================
-          STICKY TOP HEADER BAR: BACK + TITLE + STEP/SHOW ALL + LANGUAGE + START 3D
+          STICKY TOP HEADER BAR: BACK + TITLE + STEP/SHOW ALL + THEME + LANGUAGE + START 3D
          ================================================================= */}
-      <header className="relative z-10 shrink-0 border-b border-white/12 bg-[#0a0e14]/96 px-4 py-3 sm:px-6 lg:px-8">
+      <header
+        className={`relative z-10 shrink-0 border-b px-4 py-3 sm:px-6 lg:px-8 ${
+          isLight
+            ? 'bg-white/95 backdrop-blur-md border-slate-200 shadow-xs'
+            : 'bg-[#0a0e14]/96 border-white/12 shadow-[0_10px_32px_rgba(0,0,0,0.55)]'
+        }`}
+      >
         <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={onBack}
-              className="flex items-center gap-1.5 px-3 py-2 border border-white/18 bg-[#0e141f] hover:border-[#38bdf8]/70 hover:text-white text-slate-200 font-mono-tech text-[11px] font-semibold tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className={`flex items-center gap-1.5 px-3 py-2 border font-mono-tech text-[11px] font-semibold tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                isLight
+                  ? 'bg-slate-100 border-slate-300 text-slate-700 hover:text-slate-900 hover:border-sky-500 hover:bg-slate-200/70'
+                  : 'bg-[#0e141f] border-white/18 text-slate-200 hover:border-[#38bdf8]/70 hover:text-white'
+              }`}
             >
               {isRtl ? (
-                <ArrowRight className="w-3.5 h-3.5 text-[#38bdf8]" />
+                <ArrowRight className={`w-3.5 h-3.5 ${isLight ? 'text-sky-600' : 'text-[#38bdf8]'}`} />
               ) : (
-                <ArrowLeft className="w-3.5 h-3.5 text-[#38bdf8]" />
+                <ArrowLeft className={`w-3.5 h-3.5 ${isLight ? 'text-sky-600' : 'text-[#38bdf8]'}`} />
               )}
               <span>{fv.backButton}</span>
             </button>
 
             <div className="min-w-0">
-              <div className="font-mono-tech text-[10px] tracking-[0.12em] text-[#38bdf8] truncate">
+              <div
+                className={`font-mono-tech text-[10px] tracking-[0.12em] truncate font-semibold ${
+                  isLight ? 'text-sky-700' : 'text-[#38bdf8]'
+                }`}
+              >
                 {fv.badge}
               </div>
               <h1
                 id="features-fullscreen-title"
-                className="text-sm sm:text-base lg:text-lg font-bold text-white truncate"
+                className={`text-sm sm:text-base lg:text-lg font-bold truncate ${
+                  isLight ? 'text-slate-900' : 'text-white'
+                }`}
               >
                 {fv.title}
               </h1>
@@ -322,7 +351,9 @@ export function FeaturesFullscreenView({
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {/* STEP-BY-STEP / SHOW ALL Segmented Toggle */}
             <div
-              className="flex items-center bg-[#0d131c] border border-white/15 p-0.5 gap-0.5 shrink-0"
+              className={`flex items-center border p-0.5 gap-0.5 shrink-0 ${
+                isLight ? 'bg-slate-100 border-slate-300' : 'bg-[#0d131c] border-white/15'
+              }`}
               role="group"
               aria-label={`${fv.stepByStepButton} / ${fv.showAllButton}`}
             >
@@ -331,14 +362,18 @@ export function FeaturesFullscreenView({
                 onClick={handleSelectStepMode}
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 font-mono-tech text-[10px] sm:text-[11px] tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   viewMode === 'step'
-                    ? 'bg-[#38bdf8] text-[#05080c] font-bold'
-                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                    ? isLight
+                      ? 'bg-sky-600 text-white font-bold'
+                      : 'bg-[#38bdf8] text-[#05080c] font-bold'
+                    : isLight
+                      ? 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/80'
+                      : 'text-slate-300 hover:text-white hover:bg-white/5'
                 }`}
               >
                 <Sparkles className="w-3 h-3 shrink-0" />
                 <span>{fv.stepByStepButton}</span>
                 {viewMode === 'step' && (
-                  <span className="opacity-80">
+                  <span className="opacity-85">
                     {currentStepDisplay}/{totalStepsDisplay}
                   </span>
                 )}
@@ -349,8 +384,12 @@ export function FeaturesFullscreenView({
                 onClick={handleSelectShowAll}
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 font-mono-tech text-[10px] sm:text-[11px] tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   viewMode === 'all'
-                    ? 'bg-[#38bdf8] text-[#05080c] font-bold'
-                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                    ? isLight
+                      ? 'bg-sky-600 text-white font-bold'
+                      : 'bg-[#38bdf8] text-[#05080c] font-bold'
+                    : isLight
+                      ? 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/80'
+                      : 'text-slate-300 hover:text-white hover:bg-white/5'
                 }`}
               >
                 <Layers className="w-3 h-3 shrink-0" />
@@ -362,19 +401,42 @@ export function FeaturesFullscreenView({
             <button
               type="button"
               onClick={handleToggleAutoScroll}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 font-mono-tech text-[10px] sm:text-[11px] tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 font-mono-tech text-[10px] sm:text-[11px] tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
                 autoScroll
-                  ? 'bg-[#10b981]/20 text-[#34d399] border border-[#10b981]/50 font-semibold'
-                  : 'text-slate-400 hover:text-white bg-[#0d131c] border border-white/15'
+                  ? isLight
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300 font-semibold'
+                    : 'bg-[#10b981]/20 text-[#34d399] border-[#10b981]/50 font-semibold'
+                  : isLight
+                    ? 'text-slate-600 hover:text-slate-900 bg-slate-100 border-slate-300'
+                    : 'text-slate-400 hover:text-white bg-[#0d131c] border-white/15'
               }`}
               title={autoScroll ? fv.autoScrollOn : fv.autoScrollOff}
             >
               <span>{autoScroll ? fv.autoScrollOn : fv.autoScrollOff}</span>
             </button>
 
-            {/* Language Switcher */}
+            {/* Theme Toggle & Language Switcher */}
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className={`px-2.5 py-1.5 border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                isLight
+                  ? 'bg-slate-100 border-slate-300 text-slate-700 hover:text-slate-900 hover:bg-slate-200'
+                  : 'bg-[#0d131c] border-white/15 text-slate-300 hover:text-white hover:bg-white/5'
+              }`}
+              title={theme === 'dark' ? t.controls.themeToggleDark : t.controls.themeToggleLight}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-sky-700" />
+              )}
+            </button>
+
             <div
-              className="flex items-center bg-[#0d131c] border border-white/15 p-0.5 gap-0.5 shrink-0"
+              className={`flex items-center border p-0.5 gap-0.5 shrink-0 ${
+                isLight ? 'bg-slate-100 border-slate-300' : 'bg-[#0d131c] border-white/15'
+              }`}
               role="group"
               aria-label={t.controls.languageLabel}
             >
@@ -390,8 +452,12 @@ export function FeaturesFullscreenView({
                     onClick={() => onLanguageChange(opt.code)}
                     className={`px-2 py-1.5 font-mono-tech text-[10px] sm:text-[11px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'bg-[#38bdf8] text-[#05080c] font-semibold'
-                        : 'text-slate-300 hover:text-white hover:bg-white/5'
+                        ? isLight
+                          ? 'bg-sky-600 text-white font-semibold'
+                          : 'bg-[#38bdf8] text-[#05080c] font-semibold'
+                        : isLight
+                          ? 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/80'
+                          : 'text-slate-300 hover:text-white hover:bg-white/5'
                     }`}
                     title={opt.nativeLabel}
                   >
@@ -404,7 +470,11 @@ export function FeaturesFullscreenView({
             <button
               type="button"
               onClick={onStart3d}
-              className="flex items-center gap-2 px-4 sm:px-5 py-2 bg-[#38bdf8] hover:bg-[#7dd3fc] text-[#05080c] border border-[#bae6fd] shadow-[0_0_18px_rgba(56,189,248,0.35)] font-mono-tech text-[11px] sm:text-xs font-bold tracking-wider transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className={`flex items-center gap-2 px-4 sm:px-5 py-2 border font-mono-tech text-[11px] sm:text-xs font-bold tracking-wider transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                isLight
+                  ? 'bg-sky-600 hover:bg-sky-700 text-white border-sky-700 shadow-sm'
+                  : 'bg-[#38bdf8] hover:bg-[#7dd3fc] text-[#05080c] border-[#bae6fd] shadow-[0_0_18px_rgba(56,189,248,0.35)]'
+              }`}
             >
               <Play className="w-3.5 h-3.5 fill-current shrink-0" />
               <span>{primaryActionLabel}</span>
@@ -424,29 +494,89 @@ export function FeaturesFullscreenView({
       >
         <div className="mx-auto max-w-6xl space-y-8 pb-8">
           {/* Intro Telemetry Banner + Big Takeaway Strip */}
-          <div className="relative border border-[#38bdf8]/35 bg-[#0b1018]/95 px-4 py-4 sm:px-6 sm:py-5">
-            <span className="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-[#38bdf8]" />
-            <span className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-[#38bdf8]" />
-            <span className="pointer-events-none absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-[#38bdf8]" />
-            <span className="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-[#38bdf8]" />
+          <div
+            className={`relative border px-4 py-4 sm:px-6 sm:py-5 ${
+              isLight
+                ? 'border-sky-300 bg-white shadow-sm'
+                : 'border-[#38bdf8]/35 bg-[#0b1018]/95'
+            }`}
+          >
+            <span
+              className={`pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l ${
+                isLight ? 'border-sky-600' : 'border-[#38bdf8]'
+              }`}
+            />
+            <span
+              className={`pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r ${
+                isLight ? 'border-sky-600' : 'border-[#38bdf8]'
+              }`}
+            />
+            <span
+              className={`pointer-events-none absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l ${
+                isLight ? 'border-sky-600' : 'border-[#38bdf8]'
+              }`}
+            />
+            <span
+              className={`pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r ${
+                isLight ? 'border-sky-600' : 'border-[#38bdf8]'
+              }`}
+            />
 
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-3xl">
+                <p
+                  className={`text-xs sm:text-sm leading-relaxed max-w-3xl ${
+                    isLight ? 'text-slate-700' : 'text-slate-200'
+                  }`}
+                >
                   {fv.subtitle}
                 </p>
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-tech text-[11px] text-[#7dd3fc]">
-                  <span className="font-bold text-white">{fv.inventorValue}</span>
-                  <span className="text-slate-600" aria-hidden="true">·</span>
-                  <span className="px-2 py-0.5 bg-[#38bdf8]/15 border border-[#38bdf8]/40 text-[#38bdf8] font-bold">{fv.refCodeLabel}</span>
-                  <span className="px-2 py-0.5 bg-[#f59e0b]/15 border border-[#f59e0b]/40 text-[#fbbf24] font-bold">{fv.sectorLabel}</span>
-                  <span className="text-slate-600" aria-hidden="true">·</span>
+                <div
+                  className={`mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-tech text-[11px] ${
+                    isLight ? 'text-sky-800' : 'text-[#7dd3fc]'
+                  }`}
+                >
+                  <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                    {fv.inventorValue}
+                  </span>
+                  <span className="text-slate-400" aria-hidden="true">
+                    ·
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 border font-bold ${
+                      isLight
+                        ? 'bg-sky-50 border-sky-300 text-sky-800'
+                        : 'bg-[#38bdf8]/15 border-[#38bdf8]/40 text-[#38bdf8]'
+                    }`}
+                  >
+                    {fv.refCodeLabel}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 border font-bold ${
+                      isLight
+                        ? 'bg-amber-50 border-amber-300 text-amber-800'
+                        : 'bg-[#f59e0b]/15 border-[#f59e0b]/40 text-[#fbbf24]'
+                    }`}
+                  >
+                    {fv.sectorLabel}
+                  </span>
+                  <span className="text-slate-400" aria-hidden="true">
+                    ·
+                  </span>
                   <span>{fv.ipBadge}</span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0 font-mono-tech text-[11px] text-[#fde68a] border border-[#f59e0b]/40 bg-[#14110b] px-3.5 py-2 self-start lg:self-auto">
-                <Award className="w-4 h-4 text-[#fbbf24] shrink-0" />
+              <div
+                className={`flex items-center gap-2 shrink-0 font-mono-tech text-[11px] border px-3.5 py-2 self-start lg:self-auto ${
+                  isLight
+                    ? 'text-amber-900 border-amber-300 bg-amber-50 font-semibold'
+                    : 'text-[#fde68a] border-[#f59e0b]/40 bg-[#14110b]'
+                }`}
+              >
+                <Award
+                  className={`w-4 h-4 shrink-0 ${isLight ? 'text-amber-600' : 'text-[#fbbf24]'}`}
+                />
                 <span>{fv.ipBadge}</span>
               </div>
             </div>
@@ -456,14 +586,24 @@ export function FeaturesFullscreenView({
               SECTION 1: PRODUCT FEATURES & BENEFITS (ITEMS 1–7, ONE BY ONE)
              =============================================================== */}
           <section aria-labelledby="features-section-heading">
-            <div className="border-b border-white/12 pb-2.5 mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <div
+              className={`border-b pb-2.5 mb-4 flex flex-wrap items-baseline justify-between gap-2 ${
+                isLight ? 'border-slate-200' : 'border-white/12'
+              }`}
+            >
               <div>
-                <span className="font-mono-tech text-[10px] tracking-[0.14em] text-[#38bdf8] block">
+                <span
+                  className={`font-mono-tech text-[10px] tracking-[0.14em] block font-semibold ${
+                    isLight ? 'text-sky-700' : 'text-[#38bdf8]'
+                  }`}
+                >
                   {fv.featuresSectionTag}
                 </span>
                 <h2
                   id="features-section-heading"
-                  className="text-base sm:text-xl font-bold text-white mt-0.5"
+                  className={`text-base sm:text-xl font-bold mt-0.5 ${
+                    isLight ? 'text-slate-900' : 'text-white'
+                  }`}
                 >
                   {fv.featuresSectionTitle}
                 </h2>
@@ -477,15 +617,51 @@ export function FeaturesFullscreenView({
                 const focused = isSpotlighted(idx);
                 const manuallyFocused = viewMode === 'step' && !spotlightRunning && activeStep === idx;
 
-                const accentColor =
-                  item.accent === 'amber'
+                const accentColor = isLight
+                  ? item.accent === 'amber'
+                    ? {
+                        statText: 'text-amber-700',
+                        labelText: 'text-amber-800',
+                        iconBox: 'border-amber-300 bg-amber-50 text-amber-700',
+                        pill: 'border-amber-300 bg-amber-50 text-amber-800',
+                        borderFocus:
+                          'border-amber-500 bg-amber-50/40 shadow-[0_12px_28px_rgba(217,119,6,0.12)]',
+                        borderBase:
+                          'border-amber-200 bg-white shadow-xs hover:border-amber-400',
+                        progressBar: 'bg-amber-600',
+                      }
+                    : item.accent === 'emerald'
+                      ? {
+                          statText: 'text-emerald-700',
+                          labelText: 'text-emerald-800',
+                          iconBox: 'border-emerald-300 bg-emerald-50 text-emerald-700',
+                          pill: 'border-emerald-300 bg-emerald-50 text-emerald-800',
+                          borderFocus:
+                            'border-emerald-500 bg-emerald-50/40 shadow-[0_12px_28px_rgba(5,150,105,0.12)]',
+                          borderBase:
+                            'border-slate-200 bg-white shadow-xs hover:border-emerald-400',
+                          progressBar: 'bg-emerald-600',
+                        }
+                      : {
+                          statText: 'text-sky-700',
+                          labelText: 'text-sky-800',
+                          iconBox: 'border-sky-300 bg-sky-50 text-sky-700',
+                          pill: 'border-sky-300 bg-sky-50 text-sky-800',
+                          borderFocus:
+                            'border-sky-600 bg-sky-50/45 shadow-[0_12px_28px_rgba(2,132,199,0.12)]',
+                          borderBase: 'border-slate-200 bg-white shadow-xs hover:border-sky-400',
+                          progressBar: 'bg-sky-600',
+                        }
+                  : item.accent === 'amber'
                     ? {
                         statText: 'text-[#fbbf24]',
                         labelText: 'text-[#fde68a]',
                         iconBox: 'border-[#f59e0b]/55 bg-[#f59e0b]/15 text-[#fbbf24]',
                         pill: 'border-[#f59e0b]/45 bg-[#f59e0b]/10 text-[#fde68a]',
-                        borderFocus: 'border-[#f59e0b] bg-[#1a150b] shadow-[0_0_24px_rgba(245,158,11,0.2)]',
-                        borderBase: 'border-[#f59e0b]/45 bg-[#14110b]/95 hover:border-[#f59e0b]/80',
+                        borderFocus:
+                          'border-[#f59e0b] bg-[#1a150b] shadow-[0_0_24px_rgba(245,158,11,0.2)]',
+                        borderBase:
+                          'border-[#f59e0b]/45 bg-[#14110b]/95 hover:border-[#f59e0b]/80',
                         progressBar: 'bg-[#f59e0b]',
                       }
                     : item.accent === 'emerald'
@@ -494,8 +670,10 @@ export function FeaturesFullscreenView({
                           labelText: 'text-[#a7f3d0]',
                           iconBox: 'border-[#10b981]/50 bg-[#10b981]/15 text-[#34d399]',
                           pill: 'border-[#10b981]/35 bg-[#10b981]/10 text-[#a7f3d0]',
-                          borderFocus: 'border-[#34d399] bg-[#0c1a18] shadow-[0_0_24px_rgba(52,211,153,0.18)]',
-                          borderBase: 'border-white/14 bg-[#0b1018]/95 hover:border-[#34d399]/60',
+                          borderFocus:
+                            'border-[#34d399] bg-[#0c1a18] shadow-[0_0_24px_rgba(52,211,153,0.18)]',
+                          borderBase:
+                            'border-white/14 bg-[#0b1018]/95 hover:border-[#34d399]/60',
                           progressBar: 'bg-[#34d399]',
                         }
                       : {
@@ -503,8 +681,10 @@ export function FeaturesFullscreenView({
                           labelText: 'text-[#bae6fd]',
                           iconBox: 'border-[#38bdf8]/50 bg-[#0ea5e9]/15 text-[#38bdf8]',
                           pill: 'border-[#38bdf8]/35 bg-[#0ea5e9]/10 text-[#bae6fd]',
-                          borderFocus: 'border-[#38bdf8] bg-[#0f1a29] shadow-[0_0_24px_rgba(56,189,248,0.2)]',
-                          borderBase: 'border-white/14 bg-[#0b1018]/95 hover:border-[#38bdf8]/60',
+                          borderFocus:
+                            'border-[#38bdf8] bg-[#0f1a29] shadow-[0_0_24px_rgba(56,189,248,0.2)]',
+                          borderBase:
+                            'border-white/14 bg-[#0b1018]/95 hover:border-[#38bdf8]/60',
                           progressBar: 'bg-[#38bdf8]',
                         };
 
@@ -541,7 +721,11 @@ export function FeaturesFullscreenView({
                     </div>
 
                     {/* Prominent Key Takeaway Callout */}
-                    <div className="mb-2.5 pb-2.5 border-b border-white/10">
+                    <div
+                      className={`mb-2.5 pb-2.5 border-b ${
+                        isLight ? 'border-slate-200' : 'border-white/10'
+                      }`}
+                    >
                       <div
                         className={`font-mono-tech text-xl sm:text-2xl font-extrabold tracking-tight leading-none ${accentColor.statText}`}
                       >
@@ -554,16 +738,34 @@ export function FeaturesFullscreenView({
                       </div>
                     </div>
 
-                    <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
+                    <h3
+                      className={`text-sm sm:text-base font-bold leading-snug ${
+                        isLight ? 'text-slate-900' : 'text-white'
+                      }`}
+                    >
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-xs sm:text-[13.5px] leading-relaxed text-slate-300">
+                    <p
+                      className={`mt-1.5 text-xs sm:text-[13.5px] leading-relaxed ${
+                        isLight ? 'text-slate-600' : 'text-slate-300'
+                      }`}
+                    >
                       {item.description}
                     </p>
 
                     {item.modelingNote && (
-                      <div className="mt-3 pt-2.5 border-t border-[#f59e0b]/25 flex items-start gap-2 text-[11.5px] text-[#fde68a]/95">
-                        <Info className="w-4 h-4 text-[#f59e0b] shrink-0 mt-0.5" />
+                      <div
+                        className={`mt-3 pt-2.5 border-t flex items-start gap-2 text-[11.5px] ${
+                          isLight
+                            ? 'border-amber-200 text-amber-900'
+                            : 'border-[#f59e0b]/25 text-[#fde68a]/95'
+                        }`}
+                      >
+                        <Info
+                          className={`w-4 h-4 shrink-0 mt-0.5 ${
+                            isLight ? 'text-amber-600' : 'text-[#f59e0b]'
+                          }`}
+                        />
                         <span>{item.modelingNote}</span>
                       </div>
                     )}
@@ -587,20 +789,38 @@ export function FeaturesFullscreenView({
               SECTION 2: COMMERCIAL & PARTNERSHIP OVERVIEW (ITEM 8)
              =============================================================== */}
           <section aria-labelledby="commercial-section-heading">
-            <div className="border-b border-white/12 pb-2.5 mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <div
+              className={`border-b pb-2.5 mb-4 flex flex-wrap items-baseline justify-between gap-2 ${
+                isLight ? 'border-slate-200' : 'border-white/12'
+              }`}
+            >
               <div>
-                <span className="font-mono-tech text-[10px] tracking-[0.14em] text-[#f59e0b] block">
+                <span
+                  className={`font-mono-tech text-[10px] tracking-[0.14em] block font-semibold ${
+                    isLight ? 'text-amber-700' : 'text-[#f59e0b]'
+                  }`}
+                >
                   {fv.commercialSectionTag}
                 </span>
                 <h2
                   id="commercial-section-heading"
-                  className="text-base sm:text-xl font-bold text-white mt-0.5 flex items-center gap-2"
+                  className={`text-base sm:text-xl font-bold mt-0.5 flex items-center gap-2 ${
+                    isLight ? 'text-slate-900' : 'text-white'
+                  }`}
                 >
-                  <Briefcase className="w-4 h-4 text-[#f59e0b] shrink-0" />
+                  <Briefcase
+                    className={`w-4 h-4 shrink-0 ${isLight ? 'text-amber-600' : 'text-[#f59e0b]'}`}
+                  />
                   <span>{fv.commercialSectionTitle}</span>
                 </h2>
               </div>
-              <span className="px-2 py-0.5 border border-[#f59e0b]/45 bg-[#f59e0b]/15 font-mono-tech text-[10px] text-[#fde68a]">
+              <span
+                className={`px-2 py-0.5 border font-mono-tech text-[10px] font-semibold ${
+                  isLight
+                    ? 'border-amber-300 bg-amber-50 text-amber-800'
+                    : 'border-[#f59e0b]/45 bg-[#f59e0b]/15 text-[#fde68a]'
+                }`}
+              >
                 {fv.ipBadge}
               </span>
             </div>
@@ -613,18 +833,34 @@ export function FeaturesFullscreenView({
               onClick={() => handleCardClick(positioningStepIdx)}
               style={getRevealStyle(positioningStepIdx)}
               className={`relative overflow-hidden p-4 sm:p-5 border cursor-pointer mb-4 ${
-                isSpotlighted(positioningStepIdx)
-                  ? 'border-[#fbbf24] bg-gradient-to-r from-[#1c160b] via-[#131926] to-[#0d1420] shadow-[0_0_24px_rgba(245,158,11,0.22)]'
-                  : 'border-[#f59e0b]/40 bg-gradient-to-r from-[#14110b] via-[#10151f] to-[#0b1018] hover:border-[#f59e0b]/70'
+                isLight
+                  ? isSpotlighted(positioningStepIdx)
+                    ? 'border-amber-500 bg-gradient-to-r from-amber-50 via-white to-sky-50 shadow-[0_12px_28px_rgba(217,119,6,0.14)]'
+                    : 'border-amber-300 bg-gradient-to-r from-amber-50/70 via-white to-sky-50/70 shadow-xs hover:border-amber-400'
+                  : isSpotlighted(positioningStepIdx)
+                    ? 'border-[#fbbf24] bg-gradient-to-r from-[#1c160b] via-[#131926] to-[#0d1420] shadow-[0_0_24px_rgba(245,158,11,0.22)]'
+                    : 'border-[#f59e0b]/40 bg-gradient-to-r from-[#14110b] via-[#10151f] to-[#0b1018] hover:border-[#f59e0b]/70'
               }`}
             >
-              <div className="text-lg sm:text-2xl font-extrabold tracking-wide text-[#fbbf24]">
+              <div
+                className={`text-lg sm:text-2xl font-extrabold tracking-wide ${
+                  isLight ? 'text-amber-700' : 'text-[#fbbf24]'
+                }`}
+              >
                 {fv.positioningHeadline}
               </div>
-              <div className="text-xs sm:text-sm font-medium text-slate-200 mt-1">
+              <div
+                className={`text-xs sm:text-sm font-medium mt-1 ${
+                  isLight ? 'text-slate-700' : 'text-slate-200'
+                }`}
+              >
                 {fv.positioningSubheadline}
               </div>
-              <div className="font-mono-tech text-xs sm:text-sm font-bold tracking-wider text-[#7dd3fc] mt-1.5">
+              <div
+                className={`font-mono-tech text-xs sm:text-sm font-bold tracking-wider mt-1.5 ${
+                  isLight ? 'text-sky-700' : 'text-[#7dd3fc]'
+                }`}
+              >
                 {fv.positioningTagline}
               </div>
 
@@ -633,7 +869,9 @@ export function FeaturesFullscreenView({
                   key={`feature-step-bar-${positioningStepIdx}`}
                   aria-hidden="true"
                   style={{ transformOrigin: isRtl ? 'right' : 'left' }}
-                  className="feature-step-progress absolute inset-x-0 bottom-0 h-[2px] bg-[#fbbf24]"
+                  className={`feature-step-progress absolute inset-x-0 bottom-0 h-[2px] ${
+                    isLight ? 'bg-amber-600' : 'bg-[#fbbf24]'
+                  }`}
                 />
               )}
             </div>
@@ -655,18 +893,38 @@ export function FeaturesFullscreenView({
                     onClick={() => handleCardClick(stepIdx)}
                     style={getRevealStyle(stepIdx)}
                     className={`relative overflow-hidden p-4 sm:p-5 border cursor-pointer ${
-                      focused || manuallyFocused
-                        ? 'border-[#f59e0b] bg-[#16130d] shadow-[0_0_22px_rgba(245,158,11,0.18)]'
-                        : 'border-white/14 bg-[#0b1018]/95 hover:border-[#f59e0b]/55'
+                      isLight
+                        ? focused || manuallyFocused
+                          ? 'border-amber-500 bg-amber-50/40 shadow-[0_12px_28px_rgba(217,119,6,0.12)]'
+                          : 'border-slate-200 bg-white shadow-xs hover:border-amber-400'
+                        : focused || manuallyFocused
+                          ? 'border-[#f59e0b] bg-[#16130d] shadow-[0_0_22px_rgba(245,158,11,0.18)]'
+                          : 'border-white/14 bg-[#0b1018]/95 hover:border-[#f59e0b]/55'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 mb-2">
-                      <span className="px-2 py-0.5 border border-[#f59e0b]/45 bg-[#f59e0b]/15 font-mono-tech text-[10.5px] font-bold text-[#fbbf24]">
+                      <span
+                        className={`px-2 py-0.5 border font-mono-tech text-[10.5px] font-bold ${
+                          isLight
+                            ? 'border-amber-300 bg-amber-50 text-amber-800'
+                            : 'border-[#f59e0b]/45 bg-[#f59e0b]/15 text-[#fbbf24]'
+                        }`}
+                      >
                         {pt.number}
                       </span>
-                      <h3 className="text-sm sm:text-base font-bold text-white">{pt.title}</h3>
+                      <h3
+                        className={`text-sm sm:text-base font-bold ${
+                          isLight ? 'text-slate-900' : 'text-white'
+                        }`}
+                      >
+                        {pt.title}
+                      </h3>
                     </div>
-                    <p className="text-xs sm:text-[13.5px] leading-relaxed text-slate-300">
+                    <p
+                      className={`text-xs sm:text-[13.5px] leading-relaxed ${
+                        isLight ? 'text-slate-600' : 'text-slate-300'
+                      }`}
+                    >
                       {pt.description}
                     </p>
 
@@ -675,7 +933,9 @@ export function FeaturesFullscreenView({
                         key={`feature-step-bar-${stepIdx}`}
                         aria-hidden="true"
                         style={{ transformOrigin: isRtl ? 'right' : 'left' }}
-                        className="feature-step-progress absolute inset-x-0 bottom-0 h-[2px] bg-[#f59e0b]"
+                        className={`feature-step-progress absolute inset-x-0 bottom-0 h-[2px] ${
+                          isLight ? 'bg-amber-600' : 'bg-[#f59e0b]'
+                        }`}
                       />
                     )}
                   </div>
@@ -691,30 +951,56 @@ export function FeaturesFullscreenView({
               onClick={() => handleCardClick(inventorStepIdx)}
               style={getRevealStyle(inventorStepIdx)}
               className={`relative overflow-hidden mt-4 p-4 sm:p-5 border cursor-pointer space-y-3 ${
-                isSpotlighted(inventorStepIdx)
-                  ? 'border-[#38bdf8] bg-[#0f1a29] shadow-[0_0_24px_rgba(56,189,248,0.22)]'
-                  : 'border-[#38bdf8]/40 bg-[#0b121c] hover:border-[#38bdf8]/75'
+                isLight
+                  ? isSpotlighted(inventorStepIdx)
+                    ? 'border-sky-600 bg-sky-50/45 shadow-[0_12px_28px_rgba(2,132,199,0.14)]'
+                    : 'border-sky-300 bg-white shadow-xs hover:border-sky-500'
+                  : isSpotlighted(inventorStepIdx)
+                    ? 'border-[#38bdf8] bg-[#0f1a29] shadow-[0_0_24px_rgba(56,189,248,0.22)]'
+                    : 'border-[#38bdf8]/40 bg-[#0b121c] hover:border-[#38bdf8]/75'
               }`}
             >
               <div>
-                <span className="font-mono-tech text-[10px] font-bold tracking-wider text-[#38bdf8] block">
+                <span
+                  className={`font-mono-tech text-[10px] font-bold tracking-wider block ${
+                    isLight ? 'text-sky-700' : 'text-[#38bdf8]'
+                  }`}
+                >
                   {fv.goalLabel}
                 </span>
-                <p className="text-xs sm:text-sm text-slate-100 leading-relaxed mt-1">
+                <p
+                  className={`text-xs sm:text-sm leading-relaxed mt-1 ${
+                    isLight ? 'text-slate-700' : 'text-slate-100'
+                  }`}
+                >
                   {fv.goalText}
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-white/12 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div
+                className={`pt-3 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                  isLight ? 'border-slate-200' : 'border-white/12'
+                }`}
+              >
                 <div>
-                  <span className="font-mono-tech text-[9.5px] tracking-wider text-slate-400 block">
+                  <span className="font-mono-tech text-[9.5px] tracking-wider text-slate-500 block">
                     {fv.inventorLabel}
                   </span>
-                  <span className="text-base sm:text-lg font-extrabold text-white">
+                  <span
+                    className={`text-base sm:text-lg font-extrabold ${
+                      isLight ? 'text-slate-900' : 'text-white'
+                    }`}
+                  >
                     {fv.inventorValue}
                   </span>
                 </div>
-                <div className="px-3 py-1.5 border border-[#38bdf8]/40 bg-[#0ea5e9]/10 text-xs sm:text-[13px] text-[#bae6fd] font-semibold">
+                <div
+                  className={`px-3 py-1.5 border text-xs sm:text-[13px] font-semibold ${
+                    isLight
+                      ? 'border-sky-300 bg-sky-50 text-sky-800'
+                      : 'border-[#38bdf8]/40 bg-[#0ea5e9]/10 text-[#bae6fd]'
+                  }`}
+                >
                   {fv.ipStatus}
                 </div>
               </div>
@@ -724,7 +1010,9 @@ export function FeaturesFullscreenView({
                   key={`feature-step-bar-${inventorStepIdx}`}
                   aria-hidden="true"
                   style={{ transformOrigin: isRtl ? 'right' : 'left' }}
-                  className="feature-step-progress absolute inset-x-0 bottom-0 h-[2px] bg-[#38bdf8]"
+                  className={`feature-step-progress absolute inset-x-0 bottom-0 h-[2px] ${
+                    isLight ? 'bg-sky-600' : 'bg-[#38bdf8]'
+                  }`}
                 />
               )}
             </div>
@@ -735,17 +1023,25 @@ export function FeaturesFullscreenView({
       {/* =================================================================
           BOTTOM ACTION BAR: BACK & START 3D TEARDOWN
          ================================================================= */}
-      <footer className="relative z-10 shrink-0 border-t border-white/12 bg-[#0a0e14]/96 px-4 py-3 sm:px-6 lg:px-8">
+      <footer
+        className={`relative z-10 shrink-0 border-t px-4 py-3 sm:px-6 lg:px-8 ${
+          isLight ? 'border-slate-200 bg-white/96' : 'border-white/12 bg-[#0a0e14]/96'
+        }`}
+      >
         <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <button
             type="button"
             onClick={onBack}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 border border-white/18 bg-[#0e141f] hover:border-[#38bdf8]/70 hover:text-white text-slate-200 font-mono-tech text-xs font-semibold tracking-wider transition-colors cursor-pointer whitespace-nowrap"
+            className={`flex items-center justify-center gap-2 px-5 py-2.5 border font-mono-tech text-xs font-semibold tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+              isLight
+                ? 'border-slate-300 bg-slate-100 hover:border-sky-500 hover:bg-slate-200/70 text-slate-700 hover:text-slate-900'
+                : 'border-white/18 bg-[#0e141f] hover:border-[#38bdf8]/70 hover:text-white text-slate-200'
+            }`}
           >
             {isRtl ? (
-              <ArrowRight className="w-4 h-4 text-[#38bdf8]" />
+              <ArrowRight className={`w-4 h-4 ${isLight ? 'text-sky-600' : 'text-[#38bdf8]'}`} />
             ) : (
-              <ArrowLeft className="w-4 h-4 text-[#38bdf8]" />
+              <ArrowLeft className={`w-4 h-4 ${isLight ? 'text-sky-600' : 'text-[#38bdf8]'}`} />
             )}
             <span>{fv.backButton}</span>
           </button>
@@ -753,7 +1049,11 @@ export function FeaturesFullscreenView({
           <button
             type="button"
             onClick={onStart3d}
-            className="flex items-center justify-center gap-2.5 px-7 py-2.5 bg-[#38bdf8] hover:bg-[#7dd3fc] text-[#05080c] border border-[#bae6fd] shadow-[0_0_20px_rgba(56,189,248,0.4)] font-mono-tech text-xs sm:text-sm font-bold tracking-wider transition-all cursor-pointer whitespace-nowrap"
+            className={`flex items-center justify-center gap-2.5 px-7 py-2.5 border font-mono-tech text-xs sm:text-sm font-bold tracking-wider transition-all cursor-pointer whitespace-nowrap ${
+              isLight
+                ? 'bg-sky-600 hover:bg-sky-700 text-white border-sky-700 shadow-[0_8px_20px_rgba(2,132,199,0.28)]'
+                : 'bg-[#38bdf8] hover:bg-[#7dd3fc] text-[#05080c] border-[#bae6fd] shadow-[0_0_20px_rgba(56,189,248,0.4)]'
+            }`}
           >
             <Play className="w-4 h-4 fill-current shrink-0" />
             <span>{primaryActionLabel}</span>

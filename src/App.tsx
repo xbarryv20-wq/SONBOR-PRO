@@ -18,7 +18,20 @@ import { FeaturesFullscreenView } from './components/FeaturesFullscreenView';
 import { Language, TRANSLATIONS } from './i18n/translations';
 
 const LANG_STORAGE_KEY = 'eco-flow-lang';
+const THEME_STORAGE_KEY = 'eco-flow-theme';
 const FEATURES_ROUTE = '/explore-features';
+
+function getInitialTheme(): 'dark' | 'light' {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage restrictions
+  }
+  return 'dark';
+}
 
 function isFeaturesRouteActive(): boolean {
   if (typeof window === 'undefined') return false;
@@ -76,6 +89,20 @@ export default function App() {
   const [hasStarted, setHasStarted] = useState<boolean>(false);
   const [showFeatures, setShowFeatures] = useState<boolean>(() => isFeaturesRouteActive());
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
+  const [theme, setTheme] = useState<'dark' | 'light'>(getInitialTheme);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   // Sync client-side /explore-features route on browser Back / Forward navigation
   useEffect(() => {
@@ -330,17 +357,39 @@ export default function App() {
   }, [handleSelectPart, hasStarted, navigateHome, showFeatures]);
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-[#0b0d10]">
+    <main
+      className={`relative w-screen h-screen overflow-hidden ${
+        theme === 'light' ? 'bg-[#eef3f8]' : 'bg-[#0b0d10]'
+      }`}
+    >
       {!webglInfo.supported || contextLost ? (
         <div dir={t.dir} className="flex h-full w-full items-center justify-center p-6">
-          <div className="max-w-md border border-white/15 bg-[#0a0e14] p-6 text-center">
-            <p className="font-mono-tech text-xs tracking-wider text-[#38bdf8]">
+          <div
+            className={`max-w-md p-6 text-center border ${
+              theme === 'light'
+                ? 'bg-white border-slate-300 shadow-xl text-slate-900'
+                : 'bg-[#0a0e14] border-white/15 text-white'
+            }`}
+          >
+            <p
+              className={`font-mono-tech text-xs tracking-wider ${
+                theme === 'light' ? 'text-sky-700' : 'text-[#38bdf8]'
+              }`}
+            >
               {t.webgl.tag}
             </p>
-            <h2 className="mt-2 text-lg font-semibold text-white">
+            <h2
+              className={`mt-2 text-lg font-semibold ${
+                theme === 'light' ? 'text-slate-900' : 'text-white'
+              }`}
+            >
               {t.webgl.title}
             </h2>
-            <p className="mt-2 text-sm text-slate-400">
+            <p
+              className={`mt-2 text-sm ${
+                theme === 'light' ? 'text-slate-600' : 'text-slate-400'
+              }`}
+            >
               {t.webgl.description}
             </p>
           </div>
@@ -350,6 +399,7 @@ export default function App() {
           <Canvas
             shadows={!webglInfo.isSoftwareGl}
             dpr={webglInfo.isSoftwareGl ? 1 : [1, 2]}
+            style={{ background: theme === 'light' ? '#eef3f8' : '#0b0d10' }}
             camera={{ position: [3.25, 1.85, 3.65], fov: 38, near: 0.1, far: 60 }}
             gl={{
               antialias: !webglInfo.isSoftwareGl,
@@ -372,7 +422,7 @@ export default function App() {
               setSelectedId(null);
             }}
           >
-            <StudioStage isSoftwareGl={webglInfo.isSoftwareGl} />
+            <StudioStage isSoftwareGl={webglInfo.isSoftwareGl} theme={theme} />
             <FaucetAssembly
               explodeTarget={explodeTarget}
               operatingMode={operatingMode}
@@ -400,14 +450,18 @@ export default function App() {
       {!hasStarted && !showFeatures ? (
         <ExhibitionIntroOverlay
           language={language}
+          theme={theme}
           onLanguageChange={setLanguage}
+          onToggleTheme={toggleTheme}
           onStart={handleStartExhibition}
           onExploreFeatures={navigateToFeatures}
         />
       ) : hasStarted && !showFeatures ? (
         <CadHud
           language={language}
+          theme={theme}
           onLanguageChange={setLanguage}
+          onToggleTheme={toggleTheme}
           explodeTarget={explodeTarget}
           liveExplode={liveExplode}
           liveActuation={liveActuation}
@@ -456,7 +510,9 @@ export default function App() {
         language={language}
         open={showFeatures}
         hasStarted={hasStarted}
+        theme={theme}
         onLanguageChange={setLanguage}
+        onToggleTheme={toggleTheme}
         onBack={navigateHome}
         onStart3d={handleStartExhibition}
       />

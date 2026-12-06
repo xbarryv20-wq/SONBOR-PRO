@@ -14,8 +14,16 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: #0b0d10;
+    background-color: #eef3f8;
     font-family: var(--font-sans);
+    color: #0f172a;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  html.dark,
+  html.dark body,
+  html.dark #root {
+    background-color: #0b0d10;
     color: #e2e8f0;
   }
 }
@@ -66,6 +74,18 @@
   }
 }
 
+@keyframes cadBorderBreatheLight {
+  0%,
+  100% {
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(2, 132, 199, 0.22);
+    border-color: rgba(2, 132, 199, 0.4);
+  }
+  50% {
+    box-shadow: 0 24px 60px rgba(2, 132, 199, 0.16), 0 0 0 1px rgba(2, 132, 199, 0.45);
+    border-color: rgba(2, 132, 199, 0.7);
+  }
+}
+
 @keyframes cadScanlineSweep {
   0% {
     transform: translateY(-100%);
@@ -95,6 +115,10 @@
 }
 
 .cad-card-breathe {
+  animation: cadBorderBreatheLight 4.5s ease-in-out infinite;
+}
+
+html.dark .cad-card-breathe {
   animation: cadBorderBreathe 4.5s ease-in-out infinite;
 }
 
@@ -133,8 +157,12 @@ input[type='range'].cad-slider {
 
 input[type='range'].cad-slider::-webkit-slider-runnable-track {
   height: 4px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(15, 23, 42, 0.16);
   border-radius: 1px;
+}
+
+html.dark input[type='range'].cad-slider::-webkit-slider-runnable-track {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 input[type='range'].cad-slider::-webkit-slider-thumb {
@@ -143,29 +171,49 @@ input[type='range'].cad-slider::-webkit-slider-thumb {
   width: 14px;
   height: 18px;
   margin-top: -7px;
-  background: #38bdf8;
-  border: 1px solid #e0f2fe;
+  background: #0284c7;
+  border: 1px solid #0369a1;
   border-radius: 2px;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
   transition: transform 0.12s ease, background-color 0.12s ease;
 }
 
+html.dark input[type='range'].cad-slider::-webkit-slider-thumb {
+  background: #38bdf8;
+  border: 1px solid #e0f2fe;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+}
+
 input[type='range'].cad-slider::-webkit-slider-thumb:hover {
-  background: #7dd3fc;
+  background: #0369a1;
   transform: scale(1.08);
+}
+
+html.dark input[type='range'].cad-slider::-webkit-slider-thumb:hover {
+  background: #7dd3fc;
 }
 
 input[type='range'].cad-slider::-moz-range-track {
   height: 4px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(15, 23, 42, 0.16);
   border-radius: 1px;
+}
+
+html.dark input[type='range'].cad-slider::-moz-range-track {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 input[type='range'].cad-slider::-moz-range-thumb {
   width: 14px;
   height: 18px;
+  background: #0284c7;
+  border: 1px solid #0369a1;
+  border-radius: 2px;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+}
+
+html.dark input[type='range'].cad-slider::-moz-range-thumb {
   background: #38bdf8;
   border: 1px solid #e0f2fe;
-  border-radius: 2px;
   box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
 }

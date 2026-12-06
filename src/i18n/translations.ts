@@ -64,6 +64,8 @@ export interface TranslationBundle {
     autoTour: string;
     exploreFeatures: string;
     exploreFeaturesTooltip: string;
+    themeToggleDark: string;
+    themeToggleLight: string;
     languageLabel: string;
   };
   inspector: {
@@ -197,6 +199,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       autoTour: 'AUTO-TOUR',
       exploreFeatures: 'EXPLORE FEATURES',
       exploreFeaturesTooltip: 'Open full-screen product features & partnership brief',
+      themeToggleDark: 'Switch to Light Mode',
+      themeToggleLight: 'Switch to Dark Mode',
       languageLabel: 'Select interface language',
     },
     inspector: {
@@ -525,6 +529,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       autoTour: 'VISITE AUTO',
       exploreFeatures: 'EXPLORER LES FONCTIONNALITÉS',
       exploreFeaturesTooltip: 'Ouvrir la présentation complète des fonctionnalités et du partenariat',
+      themeToggleDark: 'Passer en Mode Clair',
+      themeToggleLight: 'Passer en Mode Sombre',
       languageLabel: 'Choisir la langue de l’interface',
     },
     inspector: {
@@ -854,6 +860,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       autoTour: 'جولة تلقائية',
       exploreFeatures: 'استكشف الميزات',
       exploreFeaturesTooltip: 'فتح عرض الميزات والفوائد الكاملة للمنتج',
+      themeToggleDark: 'التحويل إلى الوضع الفاتح',
+      themeToggleLight: 'التحويل إلى الوضع الداكن',
       languageLabel: 'اختيار لغة الواجهة',
     },
     inspector: {

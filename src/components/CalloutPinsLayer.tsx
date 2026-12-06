@@ -4,6 +4,7 @@ import { Language, TRANSLATIONS } from '../i18n/translations';
 
 interface CalloutPinsLayerProps {
   language: Language;
+  theme?: 'dark' | 'light';
   selectedId: SubAssemblyId | null;
   hoveredId: SubAssemblyId | null;
   calloutButtonRefs: MutableRefObject<Record<SubAssemblyId, HTMLButtonElement | null>>;
@@ -13,6 +14,7 @@ interface CalloutPinsLayerProps {
 
 export function CalloutPinsLayer({
   language,
+  theme = 'dark',
   selectedId,
   hoveredId,
   calloutButtonRefs,
@@ -20,6 +22,7 @@ export function CalloutPinsLayer({
   onHoverPart,
 }: CalloutPinsLayerProps) {
   const t = TRANSLATIONS[language];
+  const isLight = theme === 'light';
 
   return (
     /* Always LTR coordinate wrapper for 3D->2D projection accuracy */
@@ -46,10 +49,16 @@ export function CalloutPinsLayer({
             onMouseLeave={() => onHoverPart(null)}
             className={`group absolute top-0 left-0 flex items-center gap-1 sm:gap-1.5 px-1 sm:px-1.5 py-0.5 border font-mono-tech text-[9px] sm:text-[10px] tracking-wider transition-colors duration-150 cursor-pointer whitespace-nowrap ${
               isSelected
-                ? 'bg-[#0ea5e9] text-[#05080c] border-[#bae6fd] shadow-[0_0_12px_rgba(56,189,248,0.65)]'
+                ? isLight
+                  ? 'bg-sky-600 text-white border-sky-700 shadow-md'
+                  : 'bg-[#0ea5e9] text-[#05080c] border-[#bae6fd] shadow-[0_0_12px_rgba(56,189,248,0.65)]'
                 : isHovered
-                  ? 'bg-[#0b1118]/95 text-[#38bdf8] border-[#38bdf8]'
-                  : 'bg-[#0a0e14]/90 text-slate-200 border-white/25 hover:border-[#38bdf8] hover:text-[#38bdf8]'
+                  ? isLight
+                    ? 'bg-sky-50 text-sky-700 border-sky-500 shadow-sm'
+                    : 'bg-[#0b1118]/95 text-[#38bdf8] border-[#38bdf8]'
+                  : isLight
+                    ? 'bg-white/95 text-slate-800 border-slate-300 shadow-sm hover:border-sky-500 hover:text-sky-700'
+                    : 'bg-[#0a0e14]/90 text-slate-200 border-white/25 hover:border-[#38bdf8] hover:text-[#38bdf8]'
             }`}
             title={partText.name}
           >
@@ -57,8 +66,12 @@ export function CalloutPinsLayer({
             <span
               className={`hidden md:inline text-[9px] uppercase ${
                 isSelected
-                  ? 'text-[#05080c] font-semibold'
-                  : 'text-slate-400 group-hover:text-[#7dd3fc]'
+                  ? isLight
+                    ? 'text-white font-semibold'
+                    : 'text-[#05080c] font-semibold'
+                  : isLight
+                    ? 'text-slate-600 group-hover:text-sky-700'
+                    : 'text-slate-400 group-hover:text-[#7dd3fc]'
               }`}
             >
               {partText.shortLabel}
