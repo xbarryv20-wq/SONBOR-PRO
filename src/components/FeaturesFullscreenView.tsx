@@ -435,16 +435,13 @@ export function FeaturesFullscreenView({
                 <p className="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-3xl">
                   {fv.subtitle}
                 </p>
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tech text-[11px] text-[#7dd3fc]">
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-tech text-[11px] text-[#7dd3fc]">
                   <span className="font-bold text-white">{fv.inventorValue}</span>
-                  <span className="text-slate-600" aria-hidden="true">
-                    ·
-                  </span>
+                  <span className="text-slate-600" aria-hidden="true">·</span>
+                  <span className="px-2 py-0.5 bg-[#38bdf8]/15 border border-[#38bdf8]/40 text-[#38bdf8] font-bold">{fv.refCodeLabel}</span>
+                  <span className="px-2 py-0.5 bg-[#f59e0b]/15 border border-[#f59e0b]/40 text-[#fbbf24] font-bold">{fv.sectorLabel}</span>
+                  <span className="text-slate-600" aria-hidden="true">·</span>
                   <span>{fv.ipBadge}</span>
-                  <span className="text-slate-600" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>{t.exhibition.projectSubtitle}</span>
                 </div>
               </div>
 

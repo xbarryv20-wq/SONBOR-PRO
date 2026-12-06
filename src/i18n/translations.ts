@@ -100,6 +100,8 @@ export interface TranslationBundle {
     inapiName: string;
     batnaName: string;
     chenikharName: string;
+    refCodeLabel: string;
+    sectorLabel: string;
     exploreFeaturesButton: string;
     startButton: string;
     hint: string;
@@ -108,6 +110,8 @@ export interface TranslationBundle {
     badge: string;
     title: string;
     subtitle: string;
+    refCodeLabel: string;
+    sectorLabel: string;
     backButton: string;
     start3dButton: string;
     returnTo3dButton: string;
@@ -230,6 +234,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       inapiName: 'INAPI Algeria',
       batnaName: 'Université Batna 1 — El Hadj Lakhdar',
       chenikharName: 'Chenikhar Expo',
+      refCodeLabel: 'Ref: SNI-2026-00007',
+      sectorLabel: 'Activity Sector: E',
       exploreFeaturesButton: 'EXPLORE FEATURES',
       startButton: 'START',
       hint: 'Click START for the 3D CAD teardown or EXPLORE FEATURES for the complete product brief',
@@ -238,6 +244,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       badge: 'PRODUCT BRIEF · ENGINEERING & PARTNERSHIP',
       title: 'Water-Saving Single-Hand Mechanical Faucet',
       subtitle: 'Complete engineering features, water-conservation benefits, and partnership brief',
+      refCodeLabel: 'Ref: SNI-2026-00007',
+      sectorLabel: 'Activity Sector: E',
       backButton: 'BACK',
       start3dButton: 'START 3D TEARDOWN',
       returnTo3dButton: 'RETURN TO 3D SIMULATOR',
@@ -555,6 +563,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       inapiName: 'INAPI Algérie',
       batnaName: 'Université Batna 1 — El Hadj Lakhdar',
       chenikharName: 'Chenikhar Expo',
+      refCodeLabel: 'Réf. : SNI-2026-00007',
+      sectorLabel: "Domaine d'activité : E",
       exploreFeaturesButton: 'EXPLORER LES FONCTIONNALITÉS',
       startButton: 'DÉMARRER',
       hint: 'Cliquez sur DÉMARRER pour l’éclaté CAO 3D ou EXPLORER LES FONCTIONNALITÉS pour le dossier complet',
@@ -563,6 +573,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       badge: 'DOSSIER PRODUIT · INGÉNIERIE & PARTENARIAT',
       title: 'Robinet Mécanique Économe en Eau à Une Main',
       subtitle: 'Fonctionnalités mécaniques complètes, avantages hydriques et présentation de partenariat',
+      refCodeLabel: 'Réf. : SNI-2026-00007',
+      sectorLabel: "Domaine d'activité : E",
       backButton: 'RETOUR',
       start3dButton: 'LANCER LA VUE 3D',
       returnTo3dButton: 'RETOUR AU SIMULATEUR 3D',
@@ -879,6 +891,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       inapiName: 'INAPI الجزائر',
       batnaName: 'جامعة باتنة 1 — الحاج لخضر',
       chenikharName: 'معارض شنيخار — Chenikhar Expo',
+      refCodeLabel: 'المرجع: SNI-2026-00007',
+      sectorLabel: 'مجال النشاط: E',
       exploreFeaturesButton: 'استكشف الميزات',
       startButton: 'ابدأ',
       hint: 'اضغط على ابدأ للعرض ثلاثي الأبعاد أو استكشف الميزات لعرض المواصفات والفوائد الكاملة',
@@ -887,6 +901,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       badge: 'ملف المنتج · الهندسة والشراكة',
       title: 'صنبور ميكانيكي موفر للمياه بيد واحدة',
       subtitle: 'المزايا الهندسية الكاملة، فوائد توفير المياه، ونظرة عامة على فرص الشراكة',
+      refCodeLabel: 'المرجع: SNI-2026-00007',
+      sectorLabel: 'مجال النشاط: E',
       backButton: 'رجوع',
       start3dButton: 'ابدأ التفكيك ثلاثي الأبعاد',
       returnTo3dButton: 'العودة إلى المحاكي ثلاثي الأبعاد',

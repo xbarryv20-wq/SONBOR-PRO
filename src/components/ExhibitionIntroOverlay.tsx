@@ -149,6 +149,15 @@ export function ExhibitionIntroOverlay({
               {t.exhibition.projectSubtitle}
             </p>
 
+            <div className="mt-2.5 flex flex-wrap items-center justify-center sm:justify-start gap-2 font-mono-tech text-[10.5px]">
+              <span className="px-2 py-0.5 bg-[#38bdf8]/15 border border-[#38bdf8]/40 text-[#38bdf8] font-bold">
+                {t.exhibition.refCodeLabel}
+              </span>
+              <span className="px-2 py-0.5 bg-[#f59e0b]/15 border border-[#f59e0b]/40 text-[#fbbf24] font-bold">
+                {t.exhibition.sectorLabel}
+              </span>
+            </div>
+
             {/* Large Typewriter Credit Block */}
             <div className="mt-4 sm:mt-5 py-2.5 px-3.5 bg-[#0e1520]/90 border border-[#38bdf8]/35">
               <div className="relative min-h-[2.4rem] sm:min-h-[2.9rem] flex items-center justify-center sm:justify-start">
