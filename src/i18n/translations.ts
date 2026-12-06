@@ -62,6 +62,8 @@ export interface TranslationBundle {
     pins: string;
     pinsTooltip: string;
     autoTour: string;
+    exploreFeatures: string;
+    exploreFeaturesTooltip: string;
     languageLabel: string;
   };
   inspector: {
@@ -107,6 +109,7 @@ export interface TranslationBundle {
     subtitle: string;
     backButton: string;
     start3dButton: string;
+    returnTo3dButton: string;
     stepByStepButton: string;
     showAllButton: string;
     autoScrollOn: string;
@@ -187,6 +190,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       pins: 'PINS',
       pinsTooltip: 'Toggle 3D CAD Callout Pins',
       autoTour: 'AUTO-TOUR',
+      exploreFeatures: 'EXPLORE FEATURES',
+      exploreFeaturesTooltip: 'Open full-screen product features & partnership brief',
       languageLabel: 'Select interface language',
     },
     inspector: {
@@ -233,6 +238,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       subtitle: 'Complete engineering features, water-conservation benefits, and partnership brief',
       backButton: 'BACK',
       start3dButton: 'START 3D TEARDOWN',
+      returnTo3dButton: 'RETURN TO 3D SIMULATOR',
       stepByStepButton: 'STEP-BY-STEP',
       showAllButton: 'SHOW ALL',
       autoScrollOn: 'AUTO-SCROLL: ON',
@@ -507,6 +513,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       pins: 'REPÈRES',
       pinsTooltip: 'Afficher ou masquer les repères CAO 3D',
       autoTour: 'VISITE AUTO',
+      exploreFeatures: 'EXPLORER LES FONCTIONNALITÉS',
+      exploreFeaturesTooltip: 'Ouvrir la présentation complète des fonctionnalités et du partenariat',
       languageLabel: 'Choisir la langue de l’interface',
     },
     inspector: {
@@ -554,6 +562,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       subtitle: 'Fonctionnalités mécaniques complètes, avantages hydriques et présentation de partenariat',
       backButton: 'RETOUR',
       start3dButton: 'LANCER LA VUE 3D',
+      returnTo3dButton: 'RETOUR AU SIMULATEUR 3D',
       stepByStepButton: 'ÉTAPE PAR ÉTAPE',
       showAllButton: 'TOUT AFFICHER',
       autoScrollOn: 'DÉFILEMENT AUTO : ACTIF',
@@ -828,6 +837,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       pins: 'الدبابيس',
       pinsTooltip: 'إظهار أو إخفاء علامات الأجزاء ثلاثية الأبعاد',
       autoTour: 'جولة تلقائية',
+      exploreFeatures: 'استكشف الميزات',
+      exploreFeaturesTooltip: 'فتح عرض الميزات والفوائد الكاملة للمنتج',
       languageLabel: 'اختيار لغة الواجهة',
     },
     inspector: {
@@ -874,6 +885,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       subtitle: 'المزايا الهندسية الكاملة، فوائد توفير المياه، ونظرة عامة على فرص الشراكة',
       backButton: 'رجوع',
       start3dButton: 'ابدأ التفكيك ثلاثي الأبعاد',
+      returnTo3dButton: 'العودة إلى المحاكي ثلاثي الأبعاد',
       stepByStepButton: 'خطوة بخطوة',
       showAllButton: 'عرض الكل',
       autoScrollOn: 'التمرير التلقائي: تشغيل',

@@ -18,6 +18,16 @@ import { FeaturesFullscreenView } from './components/FeaturesFullscreenView';
 import { Language, TRANSLATIONS } from './i18n/translations';
 
 const LANG_STORAGE_KEY = 'eco-flow-lang';
+const FEATURES_ROUTE = '/explore-features';
+
+function isFeaturesRouteActive(): boolean {
+  if (typeof window === 'undefined') return false;
+  const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  return (
+    normalizedPath === FEATURES_ROUTE ||
+    window.location.hash === `#${FEATURES_ROUTE}`
+  );
+}
 
 function getInitialLanguage(): Language {
   try {
@@ -64,8 +74,21 @@ export default function App() {
   const [showCallouts, setShowCallouts] = useState<boolean>(true);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [hasStarted, setHasStarted] = useState<boolean>(false);
-  const [showFeatures, setShowFeatures] = useState<boolean>(false);
+  const [showFeatures, setShowFeatures] = useState<boolean>(() => isFeaturesRouteActive());
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
+
+  // Sync client-side /explore-features route on browser Back / Forward navigation
+  useEffect(() => {
+    const syncRoute = () => {
+      setShowFeatures(isFeaturesRouteActive());
+    };
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
 
   const t = TRANSLATIONS[language];
 
@@ -152,8 +175,30 @@ export default function App() {
     setActivePreset(null);
   }, []);
 
+  const navigateToFeatures = useCallback(() => {
+    assemblyAnimationActiveRef.current = false;
+    setAutoTour(false);
+    setShowFeatures(true);
+    if (typeof window !== 'undefined' && !isFeaturesRouteActive()) {
+      window.history.pushState({ route: FEATURES_ROUTE }, '', FEATURES_ROUTE);
+    }
+  }, []);
+
+  const navigateHome = useCallback(() => {
+    setShowFeatures(false);
+    if (typeof window !== 'undefined' && isFeaturesRouteActive()) {
+      window.history.pushState({ route: '/' }, '', '/');
+    }
+  }, []);
+
   const handleStartExhibition = useCallback(() => {
     setShowFeatures(false);
+    if (typeof window !== 'undefined' && isFeaturesRouteActive()) {
+      window.history.pushState({ route: '/' }, '', '/');
+    }
+    if (hasStarted) {
+      return;
+    }
     setHasStarted(true);
     setActivePreset('iso');
     setExplodeTarget(1.0);
@@ -183,7 +228,7 @@ export default function App() {
       }
     };
     requestAnimationFrame(animateAssembly);
-  }, []);
+  }, [hasStarted]);
 
   const handleLiveMetrics = useCallback((actuation: number, explode: number) => {
     setLiveActuation(actuation);
@@ -253,7 +298,9 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Escape') {
-        setShowFeatures(false);
+        if (showFeatures) {
+          navigateHome();
+        }
         setSelectedId(null);
         return;
       }
@@ -280,7 +327,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleSelectPart, hasStarted, showFeatures]);
+  }, [handleSelectPart, hasStarted, navigateHome, showFeatures]);
 
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-[#0b0d10]">
@@ -350,14 +397,14 @@ export default function App() {
         </div>
       )}
 
-      {!hasStarted ? (
+      {!hasStarted && !showFeatures ? (
         <ExhibitionIntroOverlay
           language={language}
           onLanguageChange={setLanguage}
           onStart={handleStartExhibition}
-          onExploreFeatures={() => setShowFeatures(true)}
+          onExploreFeatures={navigateToFeatures}
         />
-      ) : (
+      ) : hasStarted && !showFeatures ? (
         <CadHud
           language={language}
           onLanguageChange={setLanguage}
@@ -401,14 +448,16 @@ export default function App() {
           onSelectPart={handleSelectPart}
           onHoverPart={setHoveredId}
           onToggleCallouts={() => setShowCallouts((v) => !v)}
+          onExploreFeatures={navigateToFeatures}
         />
-      )}
+      ) : null}
 
       <FeaturesFullscreenView
         language={language}
         open={showFeatures}
+        hasStarted={hasStarted}
         onLanguageChange={setLanguage}
-        onBack={() => setShowFeatures(false)}
+        onBack={navigateHome}
         onStart3d={handleStartExhibition}
       />
     </main>

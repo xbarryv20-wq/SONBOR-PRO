@@ -49,6 +49,7 @@ interface CadHudProps {
   onSelectPart: (id: SubAssemblyId | null) => void;
   onHoverPart: (id: SubAssemblyId | null) => void;
   onToggleCallouts: () => void;
+  onExploreFeatures: () => void;
 }
 
 export function CadHud({
@@ -73,6 +74,7 @@ export function CadHud({
   onSelectPart,
   onHoverPart,
   onToggleCallouts,
+  onExploreFeatures,
 }: CadHudProps) {
   const [dockCollapsed, setDockCollapsed] = useState(false);
 
@@ -101,15 +103,14 @@ export function CadHud({
         className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between gap-2 hud-safe-pad"
       >
         {/* =================================================================
-            TOP BAR: VIEW, LANGUAGE & RENDER CONTROLS
+            CONSOLIDATED TOP BAR: LANGUAGE, RENDER, CAMERA, ACTIONS & EXPLORE FEATURES
            ================================================================= */}
-        <div className="flex justify-start lg:justify-end min-w-0">
-          {/* View, Language & Render Controls */}
-          <div className="pointer-events-auto flex flex-col items-start lg:items-end gap-1.5 sm:gap-2 max-w-full min-w-0">
-            {/* Row 1: Language Switcher + Render Modes (horizontally scrollable on narrow mobile) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 max-w-full overflow-x-auto no-scrollbar pb-0.5">
+        <header className="flex justify-center lg:justify-end min-w-0">
+          <div className="pointer-events-auto max-w-full bg-[#0a0e14]/94 border border-white/15 p-1 sm:p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.45)] overflow-x-auto no-scrollbar">
+            <div className="flex items-center sm:flex-wrap justify-start lg:justify-end gap-1.5 min-w-max sm:min-w-0">
+              {/* Language Switcher */}
               <div
-                className="flex items-center bg-[#0a0e14]/90 border border-white/12 p-0.5 sm:p-1 gap-0.5 sm:gap-1 shrink-0"
+                className="flex items-center bg-[#0d131c] border border-white/12 p-0.5 gap-0.5 shrink-0"
                 role="group"
                 aria-label={t.controls.languageLabel}
                 title={t.controls.languageLabel}
@@ -124,7 +125,7 @@ export function CadHud({
                       key={opt.code}
                       type="button"
                       onClick={() => onLanguageChange(opt.code)}
-                      className={`px-1.5 sm:px-2 py-1 font-mono-tech text-[9.5px] sm:text-[11px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`px-1.5 sm:px-2 py-1 font-mono-tech text-[9.5px] sm:text-[10.5px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-[#38bdf8] text-[#05080c] font-semibold'
                           : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -137,7 +138,8 @@ export function CadHud({
                 })}
               </div>
 
-              <div className="flex items-center bg-[#0a0e14]/90 border border-white/12 p-0.5 sm:p-1 gap-0.5 sm:gap-1 shrink-0">
+              {/* Render Mode Switcher */}
+              <div className="flex items-center bg-[#0d131c] border border-white/12 p-0.5 gap-0.5 shrink-0">
                 {(
                   [
                     { id: 'solid', label: t.controls.renderModes.solid },
@@ -151,7 +153,7 @@ export function CadHud({
                       key={mode.id}
                       type="button"
                       onClick={() => onRenderModeChange(mode.id)}
-                      className={`px-2 sm:px-2.5 py-1 sm:py-1.5 font-mono-tech text-[9.5px] sm:text-[11px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`px-2 sm:px-2.5 py-1 font-mono-tech text-[9.5px] sm:text-[10.5px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-[#38bdf8] text-[#05080c] font-semibold'
                           : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -162,11 +164,9 @@ export function CadHud({
                   );
                 })}
               </div>
-            </div>
 
-            {/* Row 2: Camera Presets + Callouts + Auto-Tour (horizontally scrollable on narrow mobile) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 max-w-full overflow-x-auto no-scrollbar">
-              <div className="flex items-center bg-[#0a0e14]/90 border border-white/12 p-0.5 sm:p-1 gap-0.5 sm:gap-1 shrink-0">
+              {/* Camera Presets */}
+              <div className="flex items-center bg-[#0d131c] border border-white/12 p-0.5 gap-0.5 shrink-0">
                 <span
                   className="px-1 sm:px-1.5 text-slate-500 flex items-center"
                   title={t.controls.cameraTooltip}
@@ -192,35 +192,48 @@ export function CadHud({
                 })}
               </div>
 
-              <button
-                type="button"
-                onClick={onToggleCallouts}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 border font-mono-tech text-[9.5px] sm:text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  showCallouts
-                    ? 'bg-[#0a0e14]/90 border-[#38bdf8]/60 text-[#38bdf8]'
-                    : 'bg-[#0a0e14]/90 border-white/12 text-slate-400 hover:text-slate-200'
-                }`}
-                title={t.controls.pinsTooltip}
-              >
-                <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                {t.controls.pins}
-              </button>
+              {/* Action Controls: Callouts + Auto-Tour + Explore Features */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={onToggleCallouts}
+                  className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 border font-mono-tech text-[9.5px] sm:text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    showCallouts
+                      ? 'bg-[#0d131c] border-[#38bdf8]/65 text-[#38bdf8]'
+                      : 'bg-[#0d131c] border-white/12 text-slate-400 hover:text-slate-200'
+                  }`}
+                  title={t.controls.pinsTooltip}
+                >
+                  <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                  <span>{t.controls.pins}</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={onToggleAutoTour}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 border font-mono-tech text-[9.5px] sm:text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  autoTour
-                    ? 'bg-[#f59e0b]/20 border-[#f59e0b] text-[#fbbf24] font-semibold'
-                    : 'bg-[#0a0e14]/90 border-white/12 text-slate-300 hover:text-white hover:border-white/30'
-                }`}
-              >
-                {autoTour ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                {t.controls.autoTour}
-              </button>
+                <button
+                  type="button"
+                  onClick={onToggleAutoTour}
+                  className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 border font-mono-tech text-[9.5px] sm:text-[10px] tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    autoTour
+                      ? 'bg-[#f59e0b]/20 border-[#f59e0b] text-[#fbbf24] font-semibold'
+                      : 'bg-[#0d131c] border-white/12 text-slate-300 hover:text-white hover:border-white/30'
+                  }`}
+                >
+                  {autoTour ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                  <span>{t.controls.autoTour}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onExploreFeatures}
+                  title={t.controls.exploreFeaturesTooltip}
+                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 bg-[#0e1b2d] hover:bg-[#162a45] text-[#7dd3fc] hover:text-white border border-[#38bdf8]/65 shadow-[0_0_12px_rgba(56,189,248,0.2)] font-mono-tech text-[9.5px] sm:text-[10.5px] font-semibold tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Layers className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#38bdf8] shrink-0" />
+                  <span>{t.controls.exploreFeatures}</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </header>
 
         {/* =================================================================
             MIDDLE: PART SPECIFICATION INSPECTOR (WHEN SELECTED)
