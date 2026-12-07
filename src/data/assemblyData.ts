@@ -230,3 +230,69 @@ export const TOTAL_COMPONENT_COUNT = SUB_ASSEMBLIES.reduce(
   (sum, item) => sum + item.componentCount,
   0,
 );
+
+export type AutoTourBeatId =
+  | 'assembly'
+  | 'push_mode'
+  | 'continuous_xray'
+  | 'exploded_teardown'
+  | 'overview';
+
+export interface AutoTourBeatConfig {
+  id: AutoTourBeatId;
+  renderMode: RenderMode;
+  explodeTarget: number;
+  operatingMode: 'idle' | 'mode1' | 'mode2';
+  position: [number, number, number];
+  target: [number, number, number];
+  durationMs: number;
+}
+
+export const AUTO_TOUR_BEATS: AutoTourBeatConfig[] = [
+  {
+    id: 'assembly',
+    renderMode: 'solid',
+    explodeTarget: 0,
+    operatingMode: 'idle',
+    position: [3.2, 1.7, 3.55],
+    target: [0.05, 0.05, 0.08],
+    durationMs: 7200,
+  },
+  {
+    id: 'push_mode',
+    renderMode: 'solid',
+    explodeTarget: 0,
+    operatingMode: 'mode1',
+    position: [2.75, 1.35, 3.25],
+    target: [0.0, -0.15, 0.08],
+    durationMs: 7600,
+  },
+  {
+    id: 'continuous_xray',
+    renderMode: 'xray',
+    explodeTarget: 0,
+    operatingMode: 'mode2',
+    position: [2.45, 0.65, 2.7],
+    target: [0.0, 0.08, 0.1],
+    durationMs: 7600,
+  },
+  {
+    id: 'exploded_teardown',
+    renderMode: 'solid',
+    explodeTarget: 1,
+    operatingMode: 'idle',
+    position: [3.9, 2.05, 4.35],
+    target: [0.35, 0.1, 0.65],
+    durationMs: 7800,
+  },
+  {
+    id: 'overview',
+    renderMode: 'solid',
+    explodeTarget: 0,
+    operatingMode: 'idle',
+    position: CAMERA_PRESETS.iso.position,
+    target: CAMERA_PRESETS.iso.target,
+    durationMs: 7000,
+  },
+];
+

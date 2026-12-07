@@ -9,14 +9,17 @@ export interface CameraGoal {
   target: [number, number, number];
   nonce: number;
   isAutoTourStop?: boolean;
+  userTriggeredStep?: boolean;
 }
 
 interface CameraRigProps {
   cameraGoal: CameraGoal | null;
   autoTour: boolean;
+  autoTourPaused?: boolean;
   ambientIntroOrbit?: boolean;
   cinematicOrbit?: boolean;
   onUserInteract: () => void;
+  onTourCooldownChange?: (isYielding: boolean) => void;
   isSoftwareGl: boolean;
 }
 
@@ -32,14 +35,17 @@ const _offsetDir = new THREE.Vector3();
 export function CameraRig({
   cameraGoal,
   autoTour,
+  autoTourPaused = false,
   ambientIntroOrbit = false,
   cinematicOrbit = false,
   onUserInteract,
+  onTourCooldownChange,
   isSoftwareGl,
 }: CameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera, gl } = useThree();
   const activeTransitionRef = useRef(false);
+  const isAutoTourTransitionRef = useRef(false);
   const goalPosRef = useRef(new THREE.Vector3(3.25, 1.85, 3.65));
   const goalTargetRef = useRef(new THREE.Vector3(0.05, -0.05, 0.1));
 
@@ -50,11 +56,17 @@ export function CameraRig({
   const hasUserAdjustedCameraRef = useRef(false);
   const userZoomRadiusRef = useRef<number | null>(null);
   const pendingTourGoalRef = useRef<CameraGoal | null>(null);
+  const lastReportedCooldownRef = useRef(false);
   const onUserInteractRef = useRef(onUserInteract);
+  const onTourCooldownChangeRef = useRef(onTourCooldownChange);
 
   useEffect(() => {
     onUserInteractRef.current = onUserInteract;
   }, [onUserInteract]);
+
+  useEffect(() => {
+    onTourCooldownChangeRef.current = onTourCooldownChange;
+  }, [onTourCooldownChange]);
 
   const applyGoalWithPreservedZoom = (goal: CameraGoal) => {
     goalTargetRef.current.set(...goal.target);
@@ -77,6 +89,7 @@ export function CameraRig({
     } else {
       goalPosRef.current.copy(_rawPos);
     }
+    isAutoTourTransitionRef.current = Boolean(goal.isAutoTourStop);
     activeTransitionRef.current = true;
   };
 
@@ -89,6 +102,10 @@ export function CameraRig({
       hasUserAdjustedCameraRef.current = false;
       userZoomRadiusRef.current = null;
       pendingTourGoalRef.current = null;
+      if (lastReportedCooldownRef.current) {
+        lastReportedCooldownRef.current = false;
+        onTourCooldownChangeRef.current?.(false);
+      }
     }
   }, [autoTour]);
 
@@ -154,6 +171,19 @@ export function CameraRig({
     if (!cameraGoal) return;
 
     if (cameraGoal.isAutoTourStop) {
+      if (cameraGoal.userTriggeredStep) {
+        pauseUntilRef.current = 0;
+        isPointerActiveRef.current = false;
+        isOrbitInteractingRef.current = false;
+        pendingTourGoalRef.current = null;
+        if (lastReportedCooldownRef.current) {
+          lastReportedCooldownRef.current = false;
+          onTourCooldownChangeRef.current?.(false);
+        }
+        applyGoalWithPreservedZoom(cameraGoal);
+        return;
+      }
+
       const now = performance.now();
       const isPaused =
         isPointerActiveRef.current ||
@@ -175,6 +205,10 @@ export function CameraRig({
     userZoomRadiusRef.current = null;
     hasUserAdjustedCameraRef.current = false;
     pauseUntilRef.current = 0;
+    if (lastReportedCooldownRef.current) {
+      lastReportedCooldownRef.current = false;
+      onTourCooldownChangeRef.current?.(false);
+    }
     applyGoalWithPreservedZoom(cameraGoal);
   }, [cameraGoal]);
 
@@ -187,6 +221,11 @@ export function CameraRig({
     const isUserInteracting = isPointerActiveRef.current || isOrbitInteractingRef.current;
     const isCooldownPaused =
       autoTour && (isUserInteracting || now < pauseUntilRef.current);
+
+    if (lastReportedCooldownRef.current !== isCooldownPaused) {
+      lastReportedCooldownRef.current = isCooldownPaused;
+      onTourCooldownChangeRef.current?.(isCooldownPaused);
+    }
 
     if (
       autoTour &&
@@ -253,7 +292,7 @@ export function CameraRig({
       controls.target.lerp(_goalTarget, alpha);
     } else if (activeTransitionRef.current && !isCooldownPaused) {
       controls.autoRotate = false;
-      const k = 5.5;
+      const k = isAutoTourTransitionRef.current ? 2.75 : 5.5;
       const alpha = 1 - Math.exp(-k * dt);
       _goalPos.copy(goalPosRef.current);
       _goalTarget.copy(goalTargetRef.current);
@@ -271,8 +310,12 @@ export function CameraRig({
       }
     } else {
       controls.autoRotate =
-        autoTour && !isSoftwareGl && !isCooldownPaused && !activeTransitionRef.current;
-      controls.autoRotateSpeed = 1.35;
+        autoTour &&
+        !autoTourPaused &&
+        !isSoftwareGl &&
+        !isCooldownPaused &&
+        !activeTransitionRef.current;
+      controls.autoRotateSpeed = 1.15;
     }
 
     controls.update();

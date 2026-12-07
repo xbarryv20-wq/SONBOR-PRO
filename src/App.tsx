@@ -13,36 +13,30 @@ import { FaucetAssembly } from './components/FaucetAssembly';
 import { CameraGoal, CameraRig } from './components/CameraRig';
 import { CadHud } from './components/CadHud';
 import { OperatingMode } from './components/CadHandGuide';
-import { ExhibitionIntroOverlay } from './components/ExhibitionIntroOverlay';
-import { FeaturesFullscreenView } from './components/FeaturesFullscreenView';
-import { Language, TRANSLATIONS } from './i18n/translations';
+import { FeaturesBenefitsView } from './components/FeaturesBenefitsView';
+import { Language } from './i18n/translations';
 
 const LANG_STORAGE_KEY = 'eco-flow-lang';
-const THEME_STORAGE_KEY = 'eco-flow-theme';
-const FEATURES_ROUTE = '/explore-features';
 
-function getInitialTheme(): 'dark' | 'light' {
-  try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') {
-      return saved;
-    }
-  } catch {
-    // Ignore storage restrictions
-  }
-  return 'dark';
-}
-
-function isFeaturesRouteActive(): boolean {
+function isFeaturesViewActive(): boolean {
   if (typeof window === 'undefined') return false;
-  const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  const params = new URLSearchParams(window.location.search);
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
   return (
-    normalizedPath === FEATURES_ROUTE ||
-    window.location.hash === `#${FEATURES_ROUTE}`
+    params.get('view') === 'features' ||
+    path === '/explore-features' ||
+    window.location.hash === '#features'
   );
 }
 
 function getInitialLanguage(): Language {
+  if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search);
+    const paramLang = params.get('lang');
+    if (paramLang === 'en' || paramLang === 'fr' || paramLang === 'ar') {
+      return paramLang;
+    }
+  }
   try {
     const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
     if (saved === 'en' || saved === 'fr' || saved === 'ar') {
@@ -86,28 +80,25 @@ export default function App() {
   const [hoveredId, setHoveredId] = useState<SubAssemblyId | null>(null);
   const [showCallouts, setShowCallouts] = useState<boolean>(true);
   const [contextLost, setContextLost] = useState<boolean>(false);
-  const [hasStarted, setHasStarted] = useState<boolean>(false);
-  const [showFeatures, setShowFeatures] = useState<boolean>(() => isFeaturesRouteActive());
-  const [language, setLanguage] = useState<Language>(getInitialLanguage);
-  const [theme, setTheme] = useState<'dark' | 'light'>(getInitialTheme);
+  const [showFeatures, setShowFeatures] = useState<boolean>(() => isFeaturesViewActive());
+  const [language, setLanguage] = useState<Language>(() => getInitialLanguage());
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      window.localStorage.setItem(LANG_STORAGE_KEY, language);
     } catch {
       // Ignore storage restrictions
     }
-  }, [theme]);
+  }, [language]);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
-
-  // Sync client-side /explore-features route on browser Back / Forward navigation
   useEffect(() => {
     const syncRoute = () => {
-      setShowFeatures(isFeaturesRouteActive());
+      setShowFeatures(isFeaturesViewActive());
+      const params = new URLSearchParams(window.location.search);
+      const paramLang = params.get('lang');
+      if (paramLang === 'en' || paramLang === 'fr' || paramLang === 'ar') {
+        setLanguage(paramLang);
+      }
     };
     window.addEventListener('popstate', syncRoute);
     window.addEventListener('hashchange', syncRoute);
@@ -117,22 +108,35 @@ export default function App() {
     };
   }, []);
 
-  const t = TRANSLATIONS[language];
+  const handleOpenFeatures = useCallback(() => {
+    setAutoTour(false);
+    setShowFeatures(true);
+    if (typeof window !== 'undefined') {
+      const url = `/?view=features&lang=${language}`;
+      window.history.pushState({ view: 'features', lang: language }, '', url);
+    }
+  }, [language]);
 
-  useEffect(() => {
-    document.documentElement.lang = language;
-    document.documentElement.dir = t.dir;
-    document.title = t.docTitle;
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) {
-      ogTitle.setAttribute('content', t.docTitle);
+  const handleBackTo3d = useCallback(() => {
+    setShowFeatures(false);
+    if (typeof window !== 'undefined' && isFeaturesViewActive()) {
+      window.history.pushState({ view: '3d' }, '', '/');
     }
-    try {
-      window.localStorage.setItem(LANG_STORAGE_KEY, language);
-    } catch {
-      // Ignore storage write restrictions
-    }
-  }, [language, t.dir, t.docTitle]);
+  }, []);
+
+  const handleLanguageChange = useCallback(
+    (nextLang: Language) => {
+      setLanguage(nextLang);
+      if (typeof window !== 'undefined' && showFeatures) {
+        window.history.replaceState(
+          { view: 'features', lang: nextLang },
+          '',
+          `/?view=features&lang=${nextLang}`,
+        );
+      }
+    },
+    [showFeatures],
+  );
 
   const calloutButtonRefs = useRef<Record<SubAssemblyId, HTMLButtonElement | null>>({
     body: null,
@@ -149,10 +153,7 @@ export default function App() {
     nonce: 0,
   }));
 
-  const assemblyAnimationActiveRef = useRef<boolean>(false);
-
   const handleSelectPreset = useCallback((presetKey: CameraPresetKey) => {
-    assemblyAnimationActiveRef.current = false;
     const preset = CAMERA_PRESETS[presetKey];
     setAutoTour(false);
     setActivePreset(presetKey);
@@ -165,7 +166,6 @@ export default function App() {
 
   const handleSelectPart = useCallback(
     (id: SubAssemblyId | null) => {
-      assemblyAnimationActiveRef.current = false;
       setSelectedId(id);
       if (!id) return;
       const spec = SUB_ASSEMBLIES.find((s) => s.id === id);
@@ -197,64 +197,9 @@ export default function App() {
   );
 
   const handleUserInteract = useCallback(() => {
-    assemblyAnimationActiveRef.current = false;
+    setAutoTour(false);
     setActivePreset(null);
   }, []);
-
-  const navigateToFeatures = useCallback(() => {
-    assemblyAnimationActiveRef.current = false;
-    setAutoTour(false);
-    setShowFeatures(true);
-    if (typeof window !== 'undefined' && !isFeaturesRouteActive()) {
-      window.history.pushState({ route: FEATURES_ROUTE }, '', FEATURES_ROUTE);
-    }
-  }, []);
-
-  const navigateHome = useCallback(() => {
-    setShowFeatures(false);
-    if (typeof window !== 'undefined' && isFeaturesRouteActive()) {
-      window.history.pushState({ route: '/' }, '', '/');
-    }
-  }, []);
-
-  const handleStartExhibition = useCallback(() => {
-    setShowFeatures(false);
-    if (typeof window !== 'undefined' && isFeaturesRouteActive()) {
-      window.history.pushState({ route: '/' }, '', '/');
-    }
-    if (hasStarted) {
-      return;
-    }
-    setHasStarted(true);
-    setActivePreset('iso');
-    setExplodeTarget(1.0);
-    assemblyAnimationActiveRef.current = true;
-    setCameraGoal((prev) => ({
-      position: CAMERA_PRESETS.iso.position,
-      target: CAMERA_PRESETS.iso.target,
-      nonce: (prev?.nonce ?? 0) + 1,
-    }));
-
-    let startTime: number | null = null;
-    const duration = 2000;
-    const animateAssembly = (timestamp: number) => {
-      if (!assemblyAnimationActiveRef.current) return;
-      if (!startTime) startTime = timestamp;
-      const elapsed = timestamp - startTime;
-      const progress = Math.min(1, elapsed / duration);
-      // Smooth ease-out cubic
-      const easeProgress = 1 - Math.pow(1 - progress, 3);
-      const currentVal = 1.0 * (1 - easeProgress);
-      setExplodeTarget(currentVal);
-
-      if (progress < 1 && assemblyAnimationActiveRef.current) {
-        requestAnimationFrame(animateAssembly);
-      } else {
-        assemblyAnimationActiveRef.current = false;
-      }
-    };
-    requestAnimationFrame(animateAssembly);
-  }, [hasStarted]);
 
   const handleLiveMetrics = useCallback((actuation: number, explode: number) => {
     setLiveActuation(actuation);
@@ -276,7 +221,6 @@ export default function App() {
             position: [2.85, 1.45, 3.35],
             target: [0, -0.15, 0.05],
             nonce: (prev?.nonce ?? 0) + 1,
-            isAutoTourStop: true,
           }));
           break;
         case 1:
@@ -287,7 +231,6 @@ export default function App() {
             position: [2.5, 0.65, 2.75],
             target: [0, 0.1, 0.1],
             nonce: (prev?.nonce ?? 0) + 1,
-            isAutoTourStop: true,
           }));
           break;
         case 2:
@@ -298,7 +241,6 @@ export default function App() {
             position: [3.9, 2.1, 4.4],
             target: [0.35, 0.1, 0.65],
             nonce: (prev?.nonce ?? 0) + 1,
-            isAutoTourStop: true,
           }));
           break;
         case 3:
@@ -309,7 +251,6 @@ export default function App() {
             position: CAMERA_PRESETS.iso.position,
             target: CAMERA_PRESETS.iso.target,
             nonce: (prev?.nonce ?? 0) + 1,
-            isAutoTourStop: true,
           }));
           break;
       }
@@ -327,14 +268,6 @@ export default function App() {
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Escape') {
-        if (showFeatures) {
-          navigateHome();
-        }
-        setSelectedId(null);
-        return;
-      }
-      if (!hasStarted || showFeatures) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
       }
@@ -349,6 +282,12 @@ export default function App() {
           }
           return next;
         });
+      } else if (e.code === 'Escape') {
+        if (showFeatures) {
+          handleBackTo3d();
+          return;
+        }
+        setSelectedId(null);
       } else if (e.key >= '1' && e.key <= '6') {
         const idx = Number(e.key) - 1;
         const spec = SUB_ASSEMBLIES[idx];
@@ -357,43 +296,22 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleSelectPart, hasStarted, navigateHome, showFeatures]);
+  }, [handleBackTo3d, handleSelectPart, showFeatures]);
 
   return (
-    <main
-      className={`relative w-screen h-screen overflow-hidden ${
-        theme === 'light' ? 'bg-[#eef3f8]' : 'bg-[#0b0d10]'
-      }`}
-    >
+    <main className="relative w-screen h-screen overflow-hidden bg-[#0b0d10]">
       {!webglInfo.supported || contextLost ? (
-        <div dir={t.dir} className="flex h-full w-full items-center justify-center p-6">
-          <div
-            className={`max-w-md p-6 text-center border ${
-              theme === 'light'
-                ? 'bg-white border-slate-300 shadow-xl text-slate-900'
-                : 'bg-[#0a0e14] border-white/15 text-white'
-            }`}
-          >
-            <p
-              className={`font-mono-tech text-xs tracking-wider ${
-                theme === 'light' ? 'text-sky-700' : 'text-[#38bdf8]'
-              }`}
-            >
-              {t.webgl.tag}
+        <div className="flex h-full w-full items-center justify-center p-6">
+          <div className="max-w-md border border-white/15 bg-[#0a0e14] p-6 text-center">
+            <p className="font-mono-tech text-xs tracking-wider text-[#38bdf8]">
+              WEBGL CONTEXT UNAVAILABLE
             </p>
-            <h2
-              className={`mt-2 text-lg font-semibold ${
-                theme === 'light' ? 'text-slate-900' : 'text-white'
-              }`}
-            >
-              {t.webgl.title}
+            <h2 className="mt-2 text-lg font-semibold text-white">
+              3D CAD Viewport Requires WebGL2
             </h2>
-            <p
-              className={`mt-2 text-sm ${
-                theme === 'light' ? 'text-slate-600' : 'text-slate-400'
-              }`}
-            >
-              {t.webgl.description}
+            <p className="mt-2 text-sm text-slate-400">
+              Hardware or software WebGL acceleration could not be initialized. Reload the page or
+              enable WebGL in your browser settings.
             </p>
           </div>
         </div>
@@ -402,7 +320,6 @@ export default function App() {
           <Canvas
             shadows={!webglInfo.isSoftwareGl}
             dpr={webglInfo.isSoftwareGl ? 1 : [1, 2]}
-            style={{ background: theme === 'light' ? '#eef3f8' : '#0b0d10' }}
             camera={{ position: [3.25, 1.85, 3.65], fov: 38, near: 0.1, far: 60 }}
             gl={{
               antialias: !webglInfo.isSoftwareGl,
@@ -425,7 +342,7 @@ export default function App() {
               setSelectedId(null);
             }}
           >
-            <StudioStage isSoftwareGl={webglInfo.isSoftwareGl} theme={theme} />
+            <StudioStage isSoftwareGl={webglInfo.isSoftwareGl} />
             <FaucetAssembly
               explodeTarget={explodeTarget}
               operatingMode={operatingMode}
@@ -433,7 +350,7 @@ export default function App() {
               renderMode={renderMode}
               selectedId={selectedId}
               hoveredId={hoveredId}
-              showCallouts={hasStarted && showCallouts}
+              showCallouts={showCallouts}
               calloutButtonRefs={calloutButtonRefs}
               onSelectPart={(id) => handleSelectPart(id)}
               onHoverPart={setHoveredId}
@@ -442,7 +359,6 @@ export default function App() {
             <CameraRig
               cameraGoal={cameraGoal}
               autoTour={autoTour}
-              ambientIntroOrbit={!hasStarted}
               onUserInteract={handleUserInteract}
               isSoftwareGl={webglInfo.isSoftwareGl}
             />
@@ -450,21 +366,11 @@ export default function App() {
         </div>
       )}
 
-      {!hasStarted && !showFeatures ? (
-        <ExhibitionIntroOverlay
-          language={language}
-          theme={theme}
-          onLanguageChange={setLanguage}
-          onToggleTheme={toggleTheme}
-          onStart={handleStartExhibition}
-          onExploreFeatures={navigateToFeatures}
-        />
-      ) : hasStarted && !showFeatures ? (
+      {!showFeatures && (
         <CadHud
           language={language}
-          theme={theme}
-          onLanguageChange={setLanguage}
-          onToggleTheme={toggleTheme}
+          onLanguageChange={handleLanguageChange}
+          onOpenFeatures={handleOpenFeatures}
           explodeTarget={explodeTarget}
           liveExplode={liveExplode}
           liveActuation={liveActuation}
@@ -478,12 +384,10 @@ export default function App() {
           showCallouts={showCallouts}
           calloutButtonRefs={calloutButtonRefs}
           onExplodeChange={(val) => {
-            assemblyAnimationActiveRef.current = false;
             setAutoTour(false);
             setExplodeTarget(val);
           }}
           onSelectOperatingMode={(mode) => {
-            assemblyAnimationActiveRef.current = false;
             setAutoTour(false);
             setExplodeTarget(0);
             if (mode === 'mode1') {
@@ -491,12 +395,8 @@ export default function App() {
             }
             setOperatingMode(mode);
           }}
-          onToggleHandGuide={() => {
-            assemblyAnimationActiveRef.current = false;
-            setShowHandGuide((v) => !v);
-          }}
+          onToggleHandGuide={() => setShowHandGuide((v) => !v)}
           onRenderModeChange={(mode) => {
-            assemblyAnimationActiveRef.current = false;
             setAutoTour(false);
             setRenderMode(mode);
           }}
@@ -505,20 +405,16 @@ export default function App() {
           onSelectPart={handleSelectPart}
           onHoverPart={setHoveredId}
           onToggleCallouts={() => setShowCallouts((v) => !v)}
-          onExploreFeatures={navigateToFeatures}
         />
-      ) : null}
+      )}
 
-      <FeaturesFullscreenView
-        language={language}
-        open={showFeatures}
-        hasStarted={hasStarted}
-        theme={theme}
-        onLanguageChange={setLanguage}
-        onToggleTheme={toggleTheme}
-        onBack={navigateHome}
-        onStart3d={handleStartExhibition}
-      />
+      {showFeatures && (
+        <FeaturesBenefitsView
+          language={language}
+          onLanguageChange={handleLanguageChange}
+          onBackTo3d={handleBackTo3d}
+        />
+      )}
     </main>
   );
 }
