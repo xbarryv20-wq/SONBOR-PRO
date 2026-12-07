@@ -198,7 +198,6 @@ export default function App() {
 
   const handleUserInteract = useCallback(() => {
     assemblyAnimationActiveRef.current = false;
-    setAutoTour(false);
     setActivePreset(null);
   }, []);
 
@@ -277,6 +276,7 @@ export default function App() {
             position: [2.85, 1.45, 3.35],
             target: [0, -0.15, 0.05],
             nonce: (prev?.nonce ?? 0) + 1,
+            isAutoTourStop: true,
           }));
           break;
         case 1:
@@ -287,6 +287,7 @@ export default function App() {
             position: [2.5, 0.65, 2.75],
             target: [0, 0.1, 0.1],
             nonce: (prev?.nonce ?? 0) + 1,
+            isAutoTourStop: true,
           }));
           break;
         case 2:
@@ -297,6 +298,7 @@ export default function App() {
             position: [3.9, 2.1, 4.4],
             target: [0.35, 0.1, 0.65],
             nonce: (prev?.nonce ?? 0) + 1,
+            isAutoTourStop: true,
           }));
           break;
         case 3:
@@ -307,6 +309,7 @@ export default function App() {
             position: CAMERA_PRESETS.iso.position,
             target: CAMERA_PRESETS.iso.target,
             nonce: (prev?.nonce ?? 0) + 1,
+            isAutoTourStop: true,
           }));
           break;
       }
